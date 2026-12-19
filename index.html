@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مشاور نوبیتکس</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مشاور نوبیتکس">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--tx:#111;--sub:#6b7280;--g:#16a34a;--r:#dc2626;--n:#6b7280}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--tx:#f5f5f7;--sub:#9ca3af}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px -apple-system,Tahoma,sans-serif;
+padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
+header{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:5}
+h1{font-size:20px;margin:4px 0 8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.seg{display:flex;background:var(--card);border-radius:10px;overflow:hidden;flex:1}
+.seg button{flex:1;border:0;background:none;color:var(--tx);padding:9px;font:inherit}
+.seg button.on{background:#2563eb;color:#fff}
+.meta{font-size:12px;color:var(--sub);margin-top:6px}
+.card{background:var(--card);border-radius:12px;padding:12px;margin:8px 0}
+.top{display:flex;justify-content:space-between;align-items:center}
+.sym{font-weight:700;font-size:17px}
+.badge{padding:3px 10px;border-radius:99px;font-weight:700;font-size:13px}
+.info{display:flex;gap:12px;font-size:12px;margin-top:6px;color:var(--sub);flex-wrap:wrap}
+.why{font-size:12px;color:var(--sub);margin-top:4px}
+.up{color:var(--g)}.dn{color:var(--r)}
+.err{color:var(--r);font-size:13px;margin:8px 0}
+.alert{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:12px;right:12px;background:#111;color:#fff;
+border-radius:12px;padding:12px;z-index:20;display:none}
+footer{font-size:11px;color:var(--sub);padding:12px 0 24px;text-align:center}
+input{width:100%;padding:8px;border-radius:8px;border:1px solid #8884;background:var(--card);color:var(--tx);direction:ltr}
+details{margin-top:8px;font-size:13px}
+</style>
+</head>
+<body>
+<div id="alert" class="alert"></div>
+<header>
+  <h1>مشاور نوبیتکس</h1>
+  <div class="row">
+    <div class="seg" id="qSeg"><button data-q="usdt" class="on">تتر</button><button data-q="irt">تومان</button></div>
+    <div class="seg" id="fSeg"><button data-f="all" class="on">همه</button><button data-f="buy">خرید</button><button data-f="sell">فروش</button></div>
+  </div>
+  <div class="meta" id="meta">در حال بارگذاری...</div>
+  <details><summary>تنظیمات</summary>
+    <p>آدرس API (اگه خطای CORS گرفتی، آدرس پروکسی خودت رو اینجا بذار):</p>
+    <input id="apiBase" value="https://api.nobitex.ir">
+    <p>ارزها (با کاما جدا کن):</p>
+    <input id="coins">
+    <p><button id="save">ذخیره و به‌روزرسانی</button> <button id="notif">فعال‌سازی اعلان</button></p>
+  </details>
+</header>
+<div id="err" class="err"></div>
+<main id="list"></main>
+<footer>تحلیل تکنیکال خودکار است و توصیه مالی نیست.</footer>
+
+<script>
+const DEF_COINS="btc,eth,bnb,xrp,ada,doge,sol,trx,ltc,dot,avax,link,shib,matic,atom,etc,xlm,bch,uni,near,ton,fil,apt,arb,pepe,not,floki,wld";
+const store={get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let quote="usdt",filter="all",results=[],lastStrong={},loading=false;
+const $=id=>document.getElementById(id);
+$("apiBase").value=store.get("api","https://api.nobitex.ir");
+$("coins").value=store.get("coins",DEF_COINS);
+
+// ---------- indicators ----------
+const sma=(v,p)=>{const s=v.slice(-p);return s.reduce((a,b)=>a+b,0)/s.length};
+function ema(v,p){const k=2/(p+1);const o=[v[0]];for(let i=1;i<v.length;i++)o.push(v[i]*k+o[i-1]*(1-k));return o}
+function rsi(v,p=14){
+  if(v.length<=p)return 50;let g=0,l=0;
+  for(let i=1;i<=p;i++){const d=v[i]-v[i-1];d>=0?g+=d:l-=d}
+  g/=p;l/=p;
+  for(let i=p+1;i<v.length;i++){const d=v[i]-v[i-1];g=(g*(p-1)+Math.max(d,0))/p;l=(l*(p-1)+Math.max(-d,0))/p}
+  return l===0?100:100-100/(1+g/l);
+}
+function macdHist(v){
+  const a=ema(v,12),b=ema(v,26),m=a.map((x,i)=>x-b[i]),s=ema(m,9),n=m.length;
+  return [m[n-1]-s[n-1],m[n-2]-s[n-2]];
+}
+
+// ---------- scoring ----------
+function analyze(base,symbol,price,dayChange,close,vol){
+  let score=0;const why=[];
+  const r=rsi(close);
+  if(r<30){score+=30;why.push(`RSI در اشباع فروش (${Math.round(r)})`)}
+  else if(r<40){score+=12;why.push(`RSI پایین (${Math.round(r)})`)}
+  else if(r>70){score-=30;why.push(`RSI در اشباع خرید (${Math.round(r)})`)}
+  else if(r>60){score-=12;why.push(`RSI بالا (${Math.round(r)})`)}
+  const [h,hp]=macdHist(close);
+  if(h>0&&h>hp){score+=20;why.push("مومنتوم MACD صعودی")}
+  else if(h>0)score+=8;
+  else if(h<0&&h<hp){score-=20;why.push("مومنتوم MACD نزولی")}
+  else if(h<0)score-=8;
+  const last=close[close.length-1],s20=sma(close,20),s50=sma(close,50);
+  if(last>s20&&s20>s50){score+=25;why.push("روند صعودی (بالای میانگین‌های ۲۰ و ۵۰)")}
+  else if(last<s20&&s20<s50){score-=25;why.push("روند نزولی (زیر میانگین‌های ۲۰ و ۵۰)")}
+  else if(last>s20)score+=8;else if(last<s20)score-=8;
+  const av=sma(vol,20),lv=vol[vol.length-1];
+  if(av>0&&lv>1.5*av){
+    const dir=close[close.length-1]>=close[close.length-2]?1:-1;
+    score+=15*dir;why.push(dir>0?"جهش حجم همراه با رشد":"جهش حجم همراه با افت");
+  }
+  score=Math.max(-100,Math.min(100,score));
+  let sig;
+  if(score>=50)sig=["خرید قوی","#16a34a",true];
+  else if(score>=20)sig=["خرید","#4ade80",false];
+  else if(score<=-50)sig=["فروش قوی","#dc2626",true];
+  else if(score<=-20)sig=["فروش","#f87171",false];
+  else sig=["نگه‌داری","#6b7280",false];
+  if(!why.length)why.push("سیگنال واضحی وجود نداره");
+  return{id:symbol,base,price,dayChange,rsi:r,score,sig:sig[0],color:sig[1],strong:sig[2],why};
+}
+
+// ---------- API ----------
+const api=()=>$("apiBase").value.replace(/\/$/,"");
+async function getJSON(url){const r=await fetch(url);if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
+async function getStats(q){
+  const dst=q==="usdt"?"usdt":"rls";
+  const d=await getJSON(`${api()}/market/stats?srcCurrency=${$("coins").value.replace(/\s/g,"")}&dstCurrency=${dst}`);
+  return Object.entries(d.stats||{}).map(([k,s])=>{
+    const p=k.split("-");return{base:p[0].toUpperCase(),latest:parseFloat(s.latest),change:parseFloat(s.dayChange)||0,volume:parseFloat(s.volumeDst)||0};
+  }).filter(x=>x.latest>0);
+}
+async function getCandles(symbol){
+  const to=Math.floor(Date.now()/1000),from=to-200*3600;
+  const d=await getJSON(`${api()}/market/udf/history?symbol=${symbol}&resolution=60&from=${from}&to=${to}`);
+  if(d.s!=="ok"||!d.c||d.c.length<60)throw new Error("no data");
+  return{close:d.c.map(Number),vol:d.v.map(Number)};
+}
+
+// ---------- refresh ----------
+async function refresh(){
+  if(loading)return;loading=true;$("meta").textContent="در حال تحلیل...";
+  try{
+    const q=quote;
+    let stats=await getStats(q);
+    stats.sort((a,b)=>b.volume-a.volume);
+    const out=[];
+    for(let i=0;i<stats.length;i+=6){
+      const part=stats.slice(i,i+6);
+      const res=await Promise.all(part.map(async p=>{
+        const sym=p.base+(q==="usdt"?"USDT":"IRT");
+        try{const c=await getCandles(sym);return analyze(p.base,sym,p.latest,p.change,c.close,c.vol)}catch(e){return null}
+      }));
+      out.push(...res.filter(Boolean));
+    }
+    if(q!==quote)return;
+    results=out.sort((a,b)=>Math.abs(b.score)-Math.abs(a.score));
+    $("err").textContent=out.length?"":"داده‌ای دریافت نشد";
+    $("meta").textContent="آخرین به‌روزرسانی: "+new Date().toLocaleTimeString("fa-IR");
+    notifyStrong(out);render();
+  }catch(e){
+    $("err").textContent="خطا: "+e.message+" (اگه CORS هست، پروکسی لازمه)";
+    $("meta").textContent="";
+  }finally{loading=false}
+}
+
+function notifyStrong(list){
+  for(const a of list){
+    if(a.strong){
+      if(lastStrong[a.id]===a.sig)continue;
+      lastStrong[a.id]=a.sig;
+      const msg=`${a.sig}: ${a.base} — ${a.why.slice(0,2).join(" • ")}`;
+      showAlert(msg);
+      try{if("Notification" in window&&Notification.permission==="granted"&&navigator.serviceWorker)
+        navigator.serviceWorker.ready.then(r=>r.showNotification("مشاور نوبیتکس",{body:msg}))}catch(e){}
+      if(navigator.vibrate)navigator.vibrate(200);
+    }else delete lastStrong[a.id];
+  }
+}
+function showAlert(t){const a=$("alert");a.textContent=t;a.style.display="block";setTimeout(()=>a.style.display="none",6000)}
+
+function fmt(n){return n.toLocaleString("en-US",{maximumSignificantDigits:7})}
+function render(){
+  const list=results.filter(a=>filter==="all"||(filter==="buy"&&a.score>=20)||(filter==="sell"&&a.score<=-20));
+  $("list").innerHTML=list.map(a=>`
+  <div class="card">
+    <div class="top"><span class="sym">${a.base}</span>
+    <span class="badge" style="background:${a.color}33;color:${a.color}">${a.sig}</span></div>
+    <div class="info"><span>${fmt(a.price)}</span>
+    <span class="${a.dayChange>=0?"up":"dn"}" dir="ltr">${a.dayChange>=0?"+":""}${a.dayChange.toFixed(1)}%</span>
+    <span>RSI ${Math.round(a.rsi)}</span><span>امتیاز ${a.score}</span></div>
+    <div class="why">${a.why.join(" • ")}</div>
+  </div>`).join("");
+}
+
+// ---------- events ----------
+$("qSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  quote=b.dataset.q;[...$("qSeg").children].forEach(x=>x.classList.toggle("on",x===b));results=[];render();refresh()};
+$("fSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  filter=b.dataset.f;[...$("fSeg").children].forEach(x=>x.classList.toggle("on",x===b));render()};
+$("save").onclick=()=>{store.set("api",$("apiBase").value);store.set("coins",$("coins").value);refresh()};
+$("notif").onclick=async()=>{
+  if(!("Notification" in window)){showAlert("این مرورگر اعلان رو پشتیبانی نمی‌کنه؛ اپ رو Add to Home Screen کن (iOS 16.4+)");return}
+  const p=await Notification.requestPermission();showAlert(p==="granted"?"اعلان فعال شد":"اجازه داده نشد");
+};
+try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+refresh();setInterval(refresh,60000);
+</script>
+</body>
+</html>
