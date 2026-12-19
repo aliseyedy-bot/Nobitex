@@ -46,9 +46,9 @@ details{margin-top:8px;font-size:13px}
   <div class="meta" id="meta">در حال بارگذاری...</div>
   <details><summary>تنظیمات</summary>
     <p>آدرس API (اگه خطای CORS گرفتی، آدرس پروکسی خودت رو اینجا بذار):</p>
-    <input id="apiBase" value="https://apiv2.nobitex.ir/v3/orderbook/BTCIRT">
-    <p>ارزها (با کاما جدا کن):</p>
-    <input id="coins">
+    <input id="apiBase" value="https://apiv2.nobitex.ir">
+    <p>محدود کردن ارزها (خالی = کل بازار؛ مثال: btc,eth,sol):</p>
+    <input id="coins" placeholder="خالی = همه ارزها">
     <p><button id="save">ذخیره و به‌روزرسانی</button> <button id="notif">فعال‌سازی اعلان</button></p>
   </details>
 </header>
@@ -61,8 +61,8 @@ const DEF_COINS="btc,eth,bnb,xrp,ada,doge,sol,trx,ltc,dot,avax,link,shib,matic,a
 const store={get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let quote="usdt",filter="all",results=[],lastStrong={},loading=false;
 const $=id=>document.getElementById(id);
-$("apiBase").value=store.get("api","https://apiv2.nobitex.ir/v3/orderbook/BTCIRT");
-$("coins").value=store.get("coins",DEF_COINS);
+$("apiBase").value=store.get("api2","https://apiv2.nobitex.ir");
+$("coins").value=store.get("coins2","");
 
 // ---------- indicators ----------
 const sma=(v,p)=>{const s=v.slice(-p);return s.reduce((a,b)=>a+b,0)/s.length};
@@ -80,7 +80,7 @@ function macdHist(v){
 }
 
 // ---------- scoring ----------
-function analyze(base,symbol,price,dayChange,close,vol){
+function analyze(base,symbol,price,dayChange,close,vol,imb){
   let score=0;const why=[];
   const r=rsi(close);
   if(r<30){score+=30;why.push(`RSI در اشباع فروش (${Math.round(r)})`)}
@@ -101,6 +101,10 @@ function analyze(base,symbol,price,dayChange,close,vol){
     const dir=close[close.length-1]>=close[close.length-2]?1:-1;
     score+=15*dir;why.push(dir>0?"جهش حجم همراه با رشد":"جهش حجم همراه با افت");
   }
+  if(imb!=null){
+    if(imb>1.6){score+=10;why.push("فشار خریداران در دفتر سفارشات")}
+    else if(imb<0.625){score-=10;why.push("فشار فروشندگان در دفتر سفارشات")}
+  }
   score=Math.max(-100,Math.min(100,score));
   let sig;
   if(score>=50)sig=["خرید قوی","#16a34a",true];
@@ -115,9 +119,25 @@ function analyze(base,symbol,price,dayChange,close,vol){
 // ---------- API ----------
 const api=()=>$("apiBase").value.replace(/\/$/,"");
 async function getJSON(url){const r=await fetch(url);if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
-async function getStats(q){
+async function getUniverse(q){
+  // کل بازار از دفتر سفارشات همه نمادها: /v3/orderbook/all
+  const suffix=q==="usdt"?"USDT":"IRT";
+  const d=await getJSON(`${api()}/v3/orderbook/all`);
+  const books={};
+  for(const [sym,v] of Object.entries(d)){
+    if(v&&typeof v==="object"&&Array.isArray(v.bids)&&sym.endsWith(suffix)&&sym.length>suffix.length)
+      books[sym.slice(0,-suffix.length)]=v;
+  }
+  return books;
+}
+function imbalance(book){
+  const sum=a=>a.slice(0,10).reduce((t,x)=>t+parseFloat(x[0])*parseFloat(x[1]),0);
+  const b=sum(book.bids||[]),a=sum(book.asks||[]);
+  return a>0&&b>0?b/a:null;
+}
+async function getStats(q,bases){
   const dst=q==="usdt"?"usdt":"rls";
-  const d=await getJSON(`${api()}/market/stats?srcCurrency=${$("coins").value.replace(/\s/g,"")}&dstCurrency=${dst}`);
+  const d=await getJSON(`${api()}/market/stats?srcCurrency=${bases.map(x=>x.toLowerCase()).join(",")}&dstCurrency=${dst}`);
   return Object.entries(d.stats||{}).map(([k,s])=>{
     const p=k.split("-");return{base:p[0].toUpperCase(),latest:parseFloat(s.latest),change:parseFloat(s.dayChange)||0,volume:parseFloat(s.volumeDst)||0};
   }).filter(x=>x.latest>0);
@@ -134,14 +154,21 @@ async function refresh(){
   if(loading)return;loading=true;$("meta").textContent="در حال تحلیل...";
   try{
     const q=quote;
-    let stats=await getStats(q);
+    let books={};
+    try{books=await getUniverse(q)}catch(e){}
+    let bases=Object.keys(books);
+    const only=$("coins").value.replace(/\s/g,"").toUpperCase().split(",").filter(Boolean);
+    if(only.length)bases=only;
+    if(!bases.length)bases=DEF_COINS.toUpperCase().split(",");
+    let stats=await getStats(q,bases);
     stats.sort((a,b)=>b.volume-a.volume);
+    stats=stats.slice(0,40);
     const out=[];
     for(let i=0;i<stats.length;i+=6){
       const part=stats.slice(i,i+6);
       const res=await Promise.all(part.map(async p=>{
         const sym=p.base+(q==="usdt"?"USDT":"IRT");
-        try{const c=await getCandles(sym);return analyze(p.base,sym,p.latest,p.change,c.close,c.vol)}catch(e){return null}
+        try{const c=await getCandles(sym);return analyze(p.base,sym,p.latest,p.change,c.close,c.vol,books[p.base]?imbalance(books[p.base]):null)}catch(e){return null}
       }));
       out.push(...res.filter(Boolean));
     }
@@ -190,7 +217,7 @@ $("qSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;
   quote=b.dataset.q;[...$("qSeg").children].forEach(x=>x.classList.toggle("on",x===b));results=[];render();refresh()};
 $("fSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;
   filter=b.dataset.f;[...$("fSeg").children].forEach(x=>x.classList.toggle("on",x===b));render()};
-$("save").onclick=()=>{store.set("api",$("apiBase").value);store.set("coins",$("coins").value);refresh()};
+$("save").onclick=()=>{store.set("api2",$("apiBase").value);store.set("coins2",$("coins").value);refresh()};
 $("notif").onclick=async()=>{
   if(!("Notification" in window)){showAlert("این مرورگر اعلان رو پشتیبانی نمی‌کنه؛ اپ رو Add to Home Screen کن (iOS 16.4+)");return}
   const p=await Notification.requestPermission();showAlert(p==="granted"?"اعلان فعال شد":"اجازه داده نشد");
