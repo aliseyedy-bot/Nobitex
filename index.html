@@ -46,7 +46,7 @@ details{margin-top:8px;font-size:13px}
   <div class="meta" id="meta">در حال بارگذاری...</div>
   <details><summary>تنظیمات</summary>
     <p>آدرس API (اگه خطای CORS گرفتی، آدرس پروکسی خودت رو اینجا بذار):</p>
-    <input id="apiBase" value="https://api.nobitex.ir">
+    <input id="apiBase" value="https://apiv2.nobitex.ir/v3/orderbook/BTCIRT">
     <p>ارزها (با کاما جدا کن):</p>
     <input id="coins">
     <p><button id="save">ذخیره و به‌روزرسانی</button> <button id="notif">فعال‌سازی اعلان</button></p>
@@ -61,7 +61,7 @@ const DEF_COINS="btc,eth,bnb,xrp,ada,doge,sol,trx,ltc,dot,avax,link,shib,matic,a
 const store={get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let quote="usdt",filter="all",results=[],lastStrong={},loading=false;
 const $=id=>document.getElementById(id);
-$("apiBase").value=store.get("api","https://api.nobitex.ir");
+$("apiBase").value=store.get("api","https://apiv2.nobitex.ir/v3/orderbook/BTCIRT");
 $("coins").value=store.get("coins",DEF_COINS);
 
 // ---------- indicators ----------
