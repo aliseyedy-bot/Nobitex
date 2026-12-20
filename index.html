@@ -106,6 +106,10 @@ button:active{transform:scale(.97);transition:transform .1s}
 
 
 .th-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:5px;vertical-align:middle;border:1px solid rgba(255,255,255,.55)}
+
+html,body{touch-action:pan-y;overscroll-behavior-y:contain}
+.tab,.card,.glass,.sheet>div{-webkit-overflow-scrolling:touch}
+.banner{touch-action:pan-x;transition:transform .2s ease,opacity .2s ease;cursor:pointer}
 </style>
 </head>
 <body>
@@ -131,7 +135,11 @@ button:active{transform:scale(.97);transition:transform .1s}
     <div class="hint" style="margin-top:6px">⚙️ حد سود، حد ضرر، حد نگه‌داری و تعداد ارز: تب «ابزار» ← «حدها و تنظیمات معامله خودکار».</div></div>
   <div id="err" class="err"></div>
   <details class="fl"><summary>🔎 جستجو و فیلتر حرفه‌ای</summary>
-    <input id="search" class="ltr" placeholder="جستجو: BTC ...">
+    <div style="position:relative;display:flex;gap:6px;align-items:center">
+      <input id="search" class="ltr" placeholder="جستجو: BTC، اتریوم، سولانا، USDT..." autocomplete="off">
+      <button type="button" id="search-clr" class="pill glass" style="padding:8px 10px;cursor:pointer" title="پاک کردن">✕</button>
+    </div>
+    <label style="display:flex;align-items:center;gap:6px;margin:6px 0 0;font-size:12px;cursor:pointer"><input type="checkbox" id="search-all" style="width:auto;padding:0;margin:0" checked> جستجو در کل بازار (نادیده گرفتن تب بخر/صبر/بفروش)</label>
     <select id="sort"><option value="abs">قوی‌ترین سیگنال</option><option value="score">بالاترین امتیاز</option><option value="chg">بیشترین تغییر</option><option value="os">فرصت: RSI پایین</option><option value="ob">خطر: RSI بالا</option><option value="vs">جهش حجم</option></select>
     <div id="movers" style="margin-top:6px"></div><div id="strip" class="strip"></div></details>
   <div id="list"></div>
@@ -306,6 +314,7 @@ button:active{transform:scale(.97);transition:transform .1s}
 <script>
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},json(k,d){try{const v=store.get(k,"");if(!v)return d;const p=JSON.parse(v);return p===null||p===undefined?d:p}catch(e){return d}}};
+const FA_NAMES={BTC:"بیت کوین بیتکوین",ETH:"اتریوم",BNB:"بایننس",XRP:"ریپل",ADA:"کاردانو",DOGE:"دوج کوین دوج",SOL:"سولانا",TRX:"ترون",LTC:"لایت کوین لایتکوین",DOT:"پولکادات",AVAX:"آوالانچ",LINK:"چینک لینک",SHIB:"شیبا",ATOM:"اتم کازمس",ETC:"اتریوم کلاسیک",XLM:"استلار",BCH:"بیت کوین کش",UNI:"یونی سواپ",NEAR:"نیر",TON:"تون کوین",PEPE:"پپه",SUI:"سویی",APT:"آپتوس",ARB:"آربیتروم",OP:"اپتیمیزم",FIL:"فایل کوین",POL:"پالیگان ماتیک",MATIC:"پالیگان ماتیک"};
 const DEF="btc,eth,bnb,xrp,ada,doge,sol,trx,ltc,dot,avax,link,shib,atom,etc,xlm,bch,uni,near,ton";
 let quote="irt",filter="buy",results=[],loading=false,pend=false,lastStrong={},timer;
 let watch=store.json("watch",[]),log=store.json("log",[]);
@@ -389,7 +398,21 @@ function alerts(list){for(const a of list){
     log.unshift({t:new Date().toLocaleString("fa-IR"),m:msg});log=log.slice(0,30);store.set("log",JSON.stringify(log));
     sysNotify(msg)
     if(navigator.vibrate)navigator.vibrate(200)}else delete lastStrong[a.id]}}
-let bt;function banner(t,btns){const b=$("banner");b.textContent="";const tx=document.createElement("div");tx.textContent=String(t==null?"":t);b.appendChild(tx);if(Array.isArray(btns)&&btns.length){const d=document.createElement("div");d.style.marginTop="6px";btns.forEach(o=>{const el=document.createElement("button");el.className=o.cls||"pill chip";el.textContent=o.label;el.style.cssText=o.style||"";if(o.data)Object.entries(o.data).forEach(([k,v])=>el.setAttribute("data-"+k,v));d.appendChild(el)});b.appendChild(d)}else if(typeof btns==="string"&&btns){const d=document.createElement("div");d.textContent=btns;b.appendChild(d)}b.style.display="block";clearTimeout(bt);bt=setTimeout(()=>b.style.display="none",btns?12000:6000)}
+let bt;
+function hideBanner(){const b=$("banner");clearTimeout(bt);b.style.display="none";b.style.transform="";b.style.opacity=""}
+function banner(t,btns){const b=$("banner");b.textContent="";b.style.transform="";b.style.opacity="1";
+  const topR=document.createElement("div");topR.style.cssText="display:flex;justify-content:space-between;align-items:flex-start;gap:8px";
+  const tx=document.createElement("div");tx.textContent=String(t==null?"":t);tx.style.flex="1";
+  const xBtn=document.createElement("button");xBtn.textContent="✕";xBtn.className="pill glass";xBtn.style.cssText="padding:2px 8px;font-size:11px;cursor:pointer;flex:none";xBtn.onclick=e=>{e.stopPropagation();hideBanner()};
+  topR.appendChild(tx);topR.appendChild(xBtn);b.appendChild(topR);
+  if(Array.isArray(btns)&&btns.length){const d=document.createElement("div");d.style.marginTop="6px";btns.forEach(o=>{const el=document.createElement("button");el.className=o.cls||"pill chip";el.textContent=o.label;el.style.cssText=o.style||"";if(o.data)Object.entries(o.data).forEach(([k,v])=>el.setAttribute("data-"+k,v));d.appendChild(el)});b.appendChild(d)}
+  else if(typeof btns==="string"&&btns){const d=document.createElement("div");d.textContent=btns;b.appendChild(d)}
+  b.style.display="block";clearTimeout(bt);bt=setTimeout(hideBanner,btns?14000:7000)}
+(()=>{const b=$("banner");let sx=0,dx=0,drag=false;
+  b.addEventListener("click",e=>{if(e.target.closest("button"))return;hideBanner()});
+  b.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;dx=0;drag=true},{passive:true});
+  b.addEventListener("touchmove",e=>{if(!drag)return;dx=e.touches[0].clientX-sx;b.style.transform=`translateX(${dx}px)`;b.style.opacity=String(Math.max(.2,1-Math.abs(dx)/180))},{passive:true});
+  b.addEventListener("touchend",()=>{if(!drag)return;drag=false;if(Math.abs(dx)>65)hideBanner();else{b.style.transform="";b.style.opacity="1"}})})();
 
 // ---- render ----
 const fmt=n=>{n=+n;if(!isFinite(n))return"—";const a=Math.abs(n);if(a>=1000)return Math.round(n).toLocaleString("en-US");return Number(n.toPrecision(7)).toLocaleString("en-US",{maximumFractionDigits:10})};
@@ -420,7 +443,9 @@ function card(a){const v=adv(a),w=watch.includes(a.base),hd=pt.pos.some(x=>x.b==
 function render(){
   const q=$("search").value.trim().toUpperCase(),so=$("sort").value;
   $("nBuy").textContent=results.filter(a=>cat(a)==="buy").length;$("nSell").textContent=results.filter(a=>cat(a)==="sell").length;$("nHold").textContent=results.filter(a=>cat(a)==="hold").length;
-  let l=results.filter(a=>(filter==="all"||cat(a)===filter)&&(!q||a.base.includes(q))&&(so!=="os"||a.rsi<35)&&(so!=="ob"||a.rsi>65)&&(so!=="vs"||a.spike));
+  const qNorm=q.replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/‌/g," ");
+  const searchAll=$("search-all")&&$("search-all").checked&&qNorm.length>0;
+  let l=results.filter(a=>(searchAll||filter==="all"||cat(a)===filter)&&(!qNorm||a.base.toUpperCase().includes(qNorm)||a.id.toUpperCase().includes(qNorm)||(FA_NAMES[a.base]||"").includes(qNorm))&&(so!=="os"||a.rsi<35)&&(so!=="ob"||a.rsi>65)&&(so!=="vs"||a.spike));
   l.sort((a,b)=>so==="score"?b.score-a.score:so==="chg"?Math.abs(b.chg)-Math.abs(a.chg):Math.abs(b.score)-Math.abs(a.score));
   ids=l.map(a=>a.id);$("strip").innerHTML=l.map(a=>`<span class="pill chip glass" data-id="${a.id}" style="color:${adv(a).c}">${a.base}</span>`).join("");$("list").innerHTML=l.map(card).join("")||`<p class="sub" style="text-align:center;margin-top:30px">${filter==="buy"?"الان فرصت خرید خوبی نیست؛ صبر کن 🙂":"موردی پیدا نشد"}</p>`;
   $("wlist").innerHTML=results.filter(a=>watch.includes(a.base)).map(card).join("")||'<p class="sub" style="margin-top:14px">با زدن ستاره کنار هر ارز، اینجا اضافه می‌شه.</p>';
@@ -774,7 +799,9 @@ async function preflight(){const L=[],o=(k,t)=>L.push((k===1?"✅ ":k===0?"❌ "
   out.textContent=L.join("\n")+"\n\nقبل از واقعی شدن: ۱) چند روز حالت آزمایشی ۲) توکن فقط با دسترسی معامله، بدون برداشت ۳) مبلغ خیلی کم ۴) بک‌تست رو ببین. سود تضمین نیست."}
 $("pf-run").onclick=preflight;
 $("bot-rf").onclick=()=>botSync(true);
-$("bot-save").onclick=()=>{store.set("botUrl",$("bot-url").value.trim());store.set("botKey",$("bot-key").value.trim());botData=null;botSeen=0;store.set("botSeen","0");botSync(true)};
+$("bot-save").onclick=()=>{const u=$("bot-url").value.trim(),k=$("bot-key").value.trim();
+  if(u&&!u.startsWith("https://"))return banner("⚠️ آدرس Worker باید با https:// شروع شود");
+  store.set("botUrl",u);store.set("botKey",k);botData=null;botSeen=0;store.set("botSeen","0");botSync(true)};
 renderBot();botStartPoll();
 // ---- events ----
 document.addEventListener("click",e=>{
@@ -791,11 +818,15 @@ document.addEventListener("click",e=>{
   const c=e.target.closest(".card,.chip");if(c)sheet(c.dataset.id);
   if(e.target===$("sheet"))closeSheet();if(e.target===$("qsheet"))$("qsheet").classList.remove("on");if(e.target===$("tsheet"))$("tsheet").classList.remove("on")});
 $("nav").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  ["sheet","qsheet","tsheet"].forEach(id=>{const el=$(id);if(el)el.classList.remove("on")});document.body.style.overflow="";
   [...$("nav").children].forEach(x=>x.classList.toggle("on",x===b));
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.id==="t-"+b.dataset.t));scrollTo(0,0)};
 $("qSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;quote=b.dataset.q;{const d=$("pt-amt"),v=N(d.value);if(v===100&&quote==="irt")d.value=fi(5000000);else if(v===5000000&&quote==="usdt")d.value="100"}[...$("qSeg").children].forEach(x=>x.classList.toggle("on",x===b));results=[];lastStrong={};lastCat={};render();refresh()};
 $("fSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;filter=b.dataset.f;[...$("fSeg").children].forEach(x=>x.classList.toggle("on",x===b));render()};
-$("search").oninput=render;$("sort").onchange=render;$("thr").oninput=()=>$("thrV").textContent=$("thr").value;
+$("search").oninput=render;
+if($("search-clr"))$("search-clr").onclick=()=>{$("search").value="";render();$("search").focus()};
+if($("search-all"))$("search-all").onchange=render;
+$("sort").onchange=render;$("thr").oninput=()=>$("thrV").textContent=$("thr").value;
 function startTimer(){clearInterval(timer);timer=setInterval(refresh,+$("every").value*1000)}
 $("save").onclick=()=>{store.set("api2",$("apiBase").value);store.set("coins2",$("coins").value);store.set("thr",$("thr").value);store.set("every",$("every").value);store.set("snd",$("snd").value);store.set("wo",$("wo").value);
   startTimer();banner("ذخیره شد");refresh()};
