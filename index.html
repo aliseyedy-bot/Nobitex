@@ -88,6 +88,13 @@ select option{background:#fff;color:#0f172a}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) select option{background:#1c1d2b;color:#f5f5f7}}
 :root[data-theme=dark] select option{background:#1c1d2b;color:#f5f5f7}
 select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 12px center;padding-left:32px}
+.hint{font-size:11px;color:var(--sub);margin:2px 0 6px;line-height:1.7}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--edge)}
+.tg{position:relative;display:inline-block;width:52px;height:30px;flex:none}.tg input{opacity:0;width:0;height:0;padding:0;border:0;box-shadow:none;position:absolute}
+.tg span{position:absolute;inset:0;background:rgba(128,128,150,.4);border-radius:30px;transition:.25s;cursor:pointer}
+.tg span:before{content:"";position:absolute;height:24px;width:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.25s;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.tg input:checked+span{background:var(--g)}.tg input:checked+span:before{transform:translateX(22px)}
+#tsheet{z-index:40}#tsheet .pill{color:var(--tx)}
 </style>
 </head>
 <body>
@@ -105,12 +112,16 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
     <button data-f="hold" class="t-y"><b id="nHold">0</b>صبر / نگه‌دار</button>
     <button data-f="sell" class="t-r"><b id="nSell">0</b>بفروش</button>
   </div>
-  <div class="glass" style="padding:9px 12px;margin:6px 0"><div class="top"><b>🤖 معامله خودکار</b><div class="seg glass" id="auSeg" style="flex:none;padding:3px"><button data-m="off" class="on">خاموش</button><button data-m="semi">نیمه‌خودکار</button><button data-m="auto">خودکار</button></div></div>
+  <div class="glass" style="padding:9px 12px;margin:6px 0"><b>🤖 معامله خودکار (فقط کیف پول تستی)</b>
+    <div class="sw"><div><b>نیمه‌خودکار</b> <span class="pill" id="lbl-semi" style="font-size:11px">خاموش</span><div class="hint">روشن = اعلان با دکمه خرید/فروش می‌فرسته. تصمیم نهایی با خودته.</div></div><label class="tg"><input type="checkbox" id="sw-semi"><span></span></label></div>
+    <div class="sw"><div><b>خودکار کامل</b> <span class="pill" id="lbl-auto" style="font-size:11px">خاموش</span><div class="hint">روشن = خودش تو کیف پول تستی می‌خره و می‌فروشه (پول واقعی نیست).</div></div><label class="tg"><input type="checkbox" id="sw-auto"><span></span></label></div>
     <div class="sub" id="au-s" style="margin-top:6px"></div>
-    <details style="margin:6px 0 0"><summary class="sub">حدها و تنظیمات</summary>
-      <div class="bar" style="margin-top:6px"><input id="au-tp" type="number" inputmode="decimal" class="ltr" placeholder="حد سود ٪"><input id="au-sl" type="number" inputmode="decimal" class="ltr" placeholder="حد ضرر ٪"></div>
-      <div class="bar"><input id="au-mx" type="number" inputmode="decimal" class="ltr" placeholder="حد نگه‌داری ٪ سرمایه"><input id="au-n" type="number" inputmode="decimal" class="ltr" placeholder="حداکثر تعداد ارز"></div>
-      <div class="sub">فقط روی کیف پول تستی. نیمه‌خودکار: اعلان با دکمه تأیید می‌فرسته. خودکار: خودش معامله تستی می‌کنه (با مبلغ هر خرید تب کیف پول). فقط وقتی اپ بازه کار می‌کنه. برای معامله واقعی خودکار یا نیمه‌خودکار (حتی وقتی اپ بسته‌ست) ربات تلگرام رو نصب کن: راهنما ← ربات تلگرام.</div></details></div>
+    <details style="margin:6px 0 0" open><summary class="sub">⚙️ حدها و تنظیمات خودکار</summary>
+      <label>حد سود (٪) — وقتی سود به این برسد بفروش</label><input id="au-tp" type="number" inputmode="decimal" class="ltr" placeholder="مثال: 8"><div class="hint">مثلاً ۸ یعنی وقتی ۸٪ سود کردی، خودکار بفروشد.</div>
+      <label>حد ضرر (٪) — وقتی ضرر به این برسد بفروش</label><input id="au-sl" type="number" inputmode="decimal" class="ltr" placeholder="مثال: 4"><div class="hint">مثلاً ۴ یعنی اگر ۴٪ ضرر کردی، برای جلوگیری از ضرر بیشتر بفروشد.</div>
+      <label>حد نگه‌داری (٪ سرمایه) — سقف درگیر شدن پول</label><input id="au-mx" type="number" inputmode="decimal" class="ltr" placeholder="مثال: 50"><div class="hint">حداکثر چند درصد از کل سرمایه تستی همزمان صرف خرید شود. بقیه نقد می‌ماند.</div>
+      <label>حداکثر تعداد ارز همزمان</label><input id="au-n" type="number" inputmode="decimal" class="ltr" placeholder="مثال: 3"><div class="hint">حداکثر چند ارز مختلف را همزمان نگه دارد.</div>
+      <div class="hint">مبلغ هر خرید خودکار از «مبلغ پیش‌فرض هر خرید» در تب کیف پول گرفته می‌شود. فقط وقتی اپ باز است کار می‌کند. برای معامله واقعی وقتی اپ بسته است از ربات تلگرام استفاده کن.</div></details></div>
   <div id="err" class="err"></div>
   <details class="fl"><summary>🔎 جستجو و فیلتر حرفه‌ای</summary>
     <input id="search" class="ltr" placeholder="جستجو: BTC ...">
@@ -128,43 +139,67 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 </section>
 
 <section id="t-trade" class="tab">
-  <div class="seg glass" id="wSeg" style="margin-bottom:8px"><button data-w2="paper" class="on">🎮 کیف پول تستی</button><button data-w2="real">💼 کیف پول واقعی (دستی)</button></div>
+  <div class="seg glass" id="wSeg" style="margin-bottom:8px"><button data-w2="paper" class="on">🎮 تستی</button><button data-w2="real">💼 واقعی (دستی)</button><button data-w2="bot">🤖 ربات</button></div>
   <div id="w-paper">
-    <div class="glass" style="padding:10px 12px"><div class="top"><b>موجودی تستی</b><span class="sub" id="pt-q"></span></div><div id="pt-bal" style="margin-top:6px">—</div>
-      <div id="pt-alloc" class="alloc" style="margin-top:6px"></div>
-      <div class="bar" style="margin-top:8px"><input id="pt-chg" type="number" inputmode="decimal" class="ltr" placeholder="مبلغ شارژ یا برداشت"><button class="btn" id="pt-add" style="margin:0;width:auto;padding:0 14px;background:var(--g)">شارژ</button><button class="btn alt" id="pt-wd" style="margin:0;width:auto;padding:0 14px">برداشت</button></div>
-      <div class="bar"><input id="pt-amt" type="number" inputmode="decimal" class="ltr" placeholder="مبلغ هر خرید"></div>
-      <div class="bar"><button class="pill glass" data-pp="10">۱۰٪</button><button class="pill glass" data-pp="25">۲۵٪</button><button class="pill glass" data-pp="50">۵۰٪</button><button class="pill glass" data-pp="100">همه</button><span class="sub" style="align-self:center">درصدی از موجودی</span></div>
-      <div class="bar"><input id="pt-set" type="number" inputmode="decimal" class="ltr" placeholder="ریست با این موجودی"><button class="btn alt" id="pt-rst" style="margin:0;width:auto;padding:0 14px">ریست</button></div>
-      <div class="sub">پول واقعی نیست. با قیمت لحظه‌ای نوبیتکس و کارمزد تقریبی ۰٫۳۵٪ شبیه‌سازی می‌شه. هر بازار (تتر یا تومان) کیف پول جدا داره.</div></div>
+    <div class="glass" style="padding:10px 12px"><div class="top"><b>💰 موجودی تستی</b><span class="sub" id="pt-q"></span></div><div id="pt-bal" style="margin-top:6px">—</div><div id="pt-alloc" class="alloc" style="margin-top:6px"></div></div>
+    <div class="glass" style="padding:10px 12px;margin-top:8px"><b>📦 دارایی‌های من (کیف پول تستی)</b>
+      <div class="hint">هر ارزی که خریدی اینجا با مقدار، میانگین خرید، قیمت الان و سود/زیان لحظه‌ای دیده می‌شود.</div>
+      <div id="pt-hold"></div></div>
+    <div class="glass" style="padding:10px 12px;margin-top:8px"><b>📈 سود و زیان من</b>
+      <div class="hint">قطعی = از فروش‌های انجام‌شده · لحظه‌ای = دارایی‌های باز · امروز جداگانه حساب می‌شود.</div>
+      <div id="pt-pl"></div></div>
+    <details open><summary>🗓 سود و زیان روزانه (از هر خرید و فروش)</summary><div id="pt-daily"></div></details>
+    <details><summary>🧾 هر خرید جداگانه (لات‌ها)</summary><div class="hint">سود و زیان لحظه‌ای هر خرید که هنوز فروش نرفته.</div><div id="pt-lots"></div></details>
     <h3 style="margin:12px 0 4px">🎯 بهترین فرصت‌های خرید</h3><div id="pt-buy"></div>
     <h3 style="margin:12px 0 4px">💰 فروش پیشنهادی</h3><div id="pt-sell"></div>
-    <details><summary>📦 دارایی‌های من</summary><div id="pt-pos"></div></details>
-    <details><summary>🧾 تاریخچه معاملات</summary><div id="pt-h"></div></details>
+    <details open><summary>📜 تاریخچه معاملات تستی</summary><div id="pt-h"></div></details>
+    <details open><summary>⚙️ مدیریت مبلغ و ریست</summary>
+      <label>شارژ یا برداشت موجودی نقد</label><input id="pt-chg" type="text" inputmode="decimal" class="ltr money" placeholder="مثلاً 500"><div class="hint">مبلغی که می‌خواهی به موجودی تستی اضافه یا کم کنی. روی سود/زیان قبلی اثر ندارد.</div>
+      <div class="bar"><button class="btn" id="pt-add" style="margin:0;background:var(--g)">➕ شارژ</button><button class="btn alt" id="pt-wd" style="margin:0">➖ برداشت</button></div>
+      <label>مبلغ پیش‌فرض هر خرید (قبل از تأیید می‌توانی کم/زیاد کنی)</label><input id="pt-amt" type="text" inputmode="decimal" class="ltr money" placeholder="مثلاً 100"><div class="hint">وقتی خرید می‌زنی اول این مبلغ نشان داده می‌شود تا بتوانی تغییرش بدهی. معامله خودکار هم با همین مبلغ می‌خرد.</div>
+      <div class="bar"><button class="pill glass" data-pp="10">۱۰٪</button><button class="pill glass" data-pp="25">۲۵٪</button><button class="pill glass" data-pp="50">۵۰٪</button><button class="pill glass" data-pp="100">همه</button><span class="sub" style="align-self:center">درصدی از موجودی نقد</span></div>
+      <label>ریست فقط این بازار (تتر یا تومان فعلی)</label><input id="pt-set" type="text" inputmode="decimal" class="ltr money" placeholder="موجودی اولیه جدید"><div class="hint">دارایی‌ها و معامله‌های تستی همین بازار پاک می‌شوند و موجودی برابر این عدد می‌شود.</div>
+      <button class="btn alt" id="pt-rst">🔄 ریست این بازار</button>
+      <button class="btn alt" id="pt-rall" style="border-color:var(--r);color:var(--r)">🗑 ریست کامل کیف پول تستی (هر دو بازار + همه خرید و فروش‌ها)</button>
+      <div class="hint">کیف پول تستی پول واقعی نیست. با قیمت لحظه‌ای نوبیتکس و کارمزد تقریبی ۰٫۳۵٪ شبیه‌سازی می‌شود.</div></details>
   </div>
-  <div id="w-real" style="display:none"><div class="glass" style="padding:10px 12px"><b>💼 دارایی‌های واقعی من</b>
-    <div class="sub">خرید و فروش‌هایی که خودت تو نوبیتکس انجام دادی رو این‌جا یادداشت کن تا سود و زیان و سیگنال فروش رو ببینی. این اپ به حساب نوبیتکس وصل نیست و سفارش واقعی ثبت نمی‌کنه.</div>
+  <div id="w-real" style="display:none"><div class="glass" style="padding:10px 12px"><b>💼 دارایی‌های واقعی من (دفتر دستی)</b>
+    <div class="hint">خرید و فروش‌هایی که خودت تو نوبیتکس انجام دادی رو این‌جا یادداشت کن تا سود و زیان و سیگنال فروش رو ببینی. این اپ به حساب نوبیتکس وصل نیست.</div>
     <div id="rw-tot" style="margin:8px 0">—</div>
-    <input id="h-c" class="ltr" placeholder="نماد، مثلا ETH">
-    <div class="bar" style="margin-top:6px"><input id="h-q" type="number" inputmode="decimal" class="ltr" placeholder="مقدار"><input id="h-p" type="number" inputmode="decimal" class="ltr" placeholder="قیمت خرید"></div>
-    <button class="btn" id="h-add">افزودن دارایی</button><div id="h-l"></div></div></div>
+    <label>نماد</label><input id="h-c" class="ltr" placeholder="مثلاً ETH"><div class="hint">نماد ارز، مثل BTC یا ETH.</div>
+    <label>مقدار</label><input id="h-q" type="number" inputmode="decimal" class="ltr"><div class="hint">چند واحد از این ارز خریدی.</div>
+    <label>قیمت خرید (هر واحد)</label><input id="h-p" type="text" inputmode="decimal" class="ltr money"><div class="hint">هر واحد رو به چه قیمتی خریدی، به همون واحدی که بازار انتخابی (تتر یا تومان) نشون می‌ده.</div>
+    <button class="btn" id="h-add">افزودن دارایی</button></div>
+    <div class="glass" style="padding:10px 12px;margin-top:8px"><b>📦 دارایی‌های ثبت‌شده</b><div id="h-l"></div></div></div>
+  <div id="w-bot" style="display:none">
+    <div class="glass" style="padding:10px 12px"><div class="top"><b>🤖 معاملات ربات تلگرام</b><button class="pill glass" id="bot-rf">🔄 تازه‌سازی</button></div>
+      <div class="hint">معامله‌هایی که ربات روی سرور انجام می‌دهد (آزمایشی یا واقعی) اینجا دیده می‌شود. این‌ها از کیف پول تستی اپ جدا هستند. اگر در تلگرام پیام خرید/فروش آمد ولی اینجا خالی است، دکمه تازه‌سازی را بزن یا چند ثانیه صبر کن (هر ۳۰ ثانیه خودکار به‌روز می‌شود).</div>
+      <div id="bot-st" style="margin-top:6px">—</div></div>
+    <div class="glass" style="padding:10px 12px;margin-top:8px"><b>📦 موقعیت‌های باز ربات</b><div id="bot-pos"></div></div>
+    <details open><summary>🧾 آخرین معاملات ربات</summary><div id="bot-log"></div></details>
+    <details open><summary>🔗 اتصال به ربات</summary>
+      <label>آدرس Worker (آدرس سرور ربات)</label><input id="bot-url" class="ltr" placeholder="https://xxx.workers.dev"><div class="hint">همان آدرسی که Cloudflare برای Worker به تو داده است.</div>
+      <label>کلید امنیتی (WEBHOOK_SECRET)</label><input id="bot-key" class="ltr" type="password" placeholder="کلید مخفی"><div class="hint">همان مقداری که برای WEBHOOK_SECRET در Cloudflare ذخیره کردی. فقط روی همین گوشی می‌ماند.</div>
+      <button class="btn" id="bot-save">💾 ذخیره و اتصال</button>
+      <div class="hint" id="bot-conn-hint"></div></details>
+  </div>
 </section>
 
 <section id="t-tools" class="tab">
   <details open><summary>🔔 هشدار قیمت (آماتور)</summary><div class="sub">وقتی قیمت به عدد دلخواهت رسید خبرت می‌کنم (اپ باید باز باشه).</div>
     <input id="pa-c" class="ltr" placeholder="نماد، مثلا BTC">
-    <div class="bar" style="margin-top:6px"><select id="pa-d"><option value="up">بالاتر از</option><option value="down">پایین‌تر از</option></select><input id="pa-p" type="number" inputmode="decimal" class="ltr" placeholder="قیمت"></div>
+    <div class="bar" style="margin-top:6px"><select id="pa-d"><option value="up">بالاتر از</option><option value="down">پایین‌تر از</option></select><input id="pa-p" type="text" inputmode="decimal" class="ltr money" placeholder="قیمت"></div>
     <button class="btn" id="pa-add">افزودن هشدار</button><div id="pa-l"></div></details>
   <details><summary>🧮 ماشین‌حساب سود و زیان (آماتور)</summary>
-    <div class="bar"><input id="c1b" type="number" inputmode="decimal" class="ltr" placeholder="قیمت خرید"><input id="c1s" type="number" inputmode="decimal" class="ltr" placeholder="قیمت فروش"></div>
+    <div class="bar"><input id="c1b" type="text" inputmode="decimal" class="ltr money" placeholder="قیمت خرید"><input id="c1s" type="text" inputmode="decimal" class="ltr money" placeholder="قیمت فروش"></div>
     <div class="bar"><input id="c1n" type="number" inputmode="decimal" class="ltr" placeholder="مقدار"><input id="c1f" type="number" inputmode="decimal" class="ltr" value="0.35" placeholder="کارمزد٪"></div>
     <div class="sub">کارمزد تقریبی‌ه؛ از نوبیتکس چک کن.</div><div id="c1o" style="margin-top:6px">—</div></details>
   <details><summary>🪜 خرید پله‌ای (آماتور)</summary><div class="sub">به‌جای یک‌جا خریدن، پول رو تکه‌تکه با قیمت‌های پایین‌تر بخر تا ریسک کم بشه.</div>
-    <div class="bar"><input id="db" type="number" inputmode="decimal" class="ltr" placeholder="کل پول"><input id="dn" type="number" inputmode="decimal" class="ltr" value="4" placeholder="تعداد پله"></div>
-    <div class="bar"><input id="dp" type="number" inputmode="decimal" class="ltr" placeholder="قیمت فعلی"><input id="dd" type="number" inputmode="decimal" class="ltr" value="3" placeholder="افت هر پله٪"></div><div id="do">—</div></details>
+    <div class="bar"><input id="db" type="text" inputmode="decimal" class="ltr money" placeholder="کل پول"><input id="dn" type="number" inputmode="decimal" class="ltr" value="4" placeholder="تعداد پله"></div>
+    <div class="bar"><input id="dp" type="text" inputmode="decimal" class="ltr money" placeholder="قیمت فعلی"><input id="dd" type="number" inputmode="decimal" class="ltr" value="3" placeholder="افت هر پله٪"></div><div id="do">—</div></details>
   <details><summary>⚖️ سود به ضرر و حجم معامله (حرفه‌ای)</summary><div class="sub">قبل از ورود، نسبت سود به ضرر رو بسنج. حداقل ۲ بهتره.</div>
-    <div class="bar"><input id="re" type="number" inputmode="decimal" class="ltr" placeholder="قیمت ورود"><input id="rs" type="number" inputmode="decimal" class="ltr" placeholder="حد ضرر"></div>
-    <div class="bar"><input id="rt" type="number" inputmode="decimal" class="ltr" placeholder="هدف سود"><input id="rc" type="number" inputmode="decimal" class="ltr" placeholder="سرمایه"></div>
+    <div class="bar"><input id="re" type="text" inputmode="decimal" class="ltr money" placeholder="قیمت ورود"><input id="rs" type="text" inputmode="decimal" class="ltr money" placeholder="حد ضرر"></div>
+    <div class="bar"><input id="rt" type="text" inputmode="decimal" class="ltr money" placeholder="هدف سود"><input id="rc" type="text" inputmode="decimal" class="ltr money" placeholder="سرمایه"></div>
     <input id="rk2" type="number" inputmode="decimal" class="ltr" value="1" placeholder="ریسک٪"><div id="ro" style="margin-top:6px">—</div></details>
   <details><summary>🧪 بک‌تست دقت تحلیل (با داده واقعی)</summary><div class="sub">تحلیل رو روی ۸ روز اخیر ارزهای فعلی عقب‌تر از الان اجرا می‌کنه و می‌گه سیگنال‌های «بخر» بعد از ۱۲ ساعت چند درصد سود داده‌ن (بعد از کارمزد). نمونه کوچیکه و آینده رو تضمین نمی‌کنه.</div><button class="btn" id="bt-run">اجرای بک‌تست</button><div id="bt-o" style="margin-top:6px"></div></details>
   <details><summary>🔎 فیلترهای حرفه‌ای</summary><p class="sub">تو تب بازار از منوی مرتب‌سازی این‌ها رو انتخاب کن: «فرصت: RSI پایین» (ارزهای خیلی افتاده)، «خطر: RSI بالا» (خیلی بالا رفته) و «جهش حجم» (معامله ناگهانی زیاد شده). با زدن هر ارز، اعداد RSI و MACD و حمایت و مقاومت رو می‌بینی.</p></details>
@@ -205,25 +240,27 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
   <label>نوع فونت</label><select id="ff"><option value="soft">نرم (وزیرمتن)</option><option value="sys">سیستمی</option></select>
   <label>پوسته</label><div class="seg glass" id="thSeg"><button data-th="auto">خودکار</button><button data-th="light">روز</button><button data-th="dark">شب</button></div>
   <h3 style="margin:16px 0 0">⚙️ تنظیمات</h3>
-  <label>آدرس API</label><input id="apiBase" class="ltr">
-  <label>محدود کردن ارزها (خالی = کل بازار)</label><input id="coins" class="ltr" placeholder="btc,eth,sol">
-  <label>حساسیت هشدار (قدرمطلق امتیاز): <b id="thrV"></b></label><input id="thr" type="range" min="30" max="90" step="5">
-  <label>فاصله به‌روزرسانی (ثانیه)</label><select id="every"><option>30</option><option>60</option><option>120</option><option>300</option></select>
-  <label>قیمت زنده (WebSocket)</label><select id="wsel"><option value="1">روشن</option><option value="0">خاموش</option></select>
-  <label>صدای هشدار</label><select id="snd"><option value="1">روشن</option><option value="0">خاموش</option></select>
-  <label>اعلان سیگنال قوی برای</label><select id="wo"><option value="0">همه ارزها</option><option value="1">فقط ارزهای من (دیده‌بان و دارایی‌ها)</option></select>
+  <label>آدرس API</label><input id="apiBase" class="ltr"><div class="hint">آدرس سرور داده‌های نوبیتکس. معمولاً نباید عوضش کنی.</div>
+  <label>محدود کردن ارزها (خالی = کل بازار)</label><input id="coins" class="ltr" placeholder="btc,eth,sol"><div class="hint">اگه فقط چند ارز مشخص تحلیل بشه، نمادها رو با کاما بنویس. خالی یعنی همه.</div>
+  <label>حساسیت هشدار (قدرمطلق امتیاز): <b id="thrV"></b></label><input id="thr" type="range" min="30" max="90" step="5"><div class="hint">عدد بالاتر یعنی اعلان کمتر ولی قوی‌تر. ۵۰ معمولاً مناسبه.</div>
+  <label>فاصله به‌روزرسانی (ثانیه)</label><select id="every"><option>30</option><option>60</option><option>120</option><option>300</option></select><div class="hint">هر چند ثانیه یک‌بار تحلیل کامل تازه بشه. قیمت‌های زنده جدا و لحظه‌ای هستن.</div>
+  <label>قیمت زنده (WebSocket)</label><select id="wsel"><option value="1">روشن</option><option value="0">خاموش</option></select><div class="hint">قیمت‌ها رو لحظه‌ای از نوبیتکس می‌گیره و هشدارها و حد ضرر با هر تغییر قیمت چک می‌شن.</div>
+  <label>صدای هشدار</label><select id="snd"><option value="1">روشن</option><option value="0">خاموش</option></select><div class="hint">وقتی هشدار یا معامله خودکار انجام می‌شه، صدای کوتاه پخش می‌شه.</div>
+  <label>اعلان سیگنال قوی برای</label><select id="wo"><option value="0">همه ارزها</option><option value="1">فقط ارزهای من (دیده‌بان و دارایی‌ها)</option></select><div class="hint">اگه «فقط ارزهای من» رو بزنی، اعلان فقط برای ارزهای دیده‌بان و دارایی‌هات میاد.</div>
   <button class="btn alt" id="tst">تست اعلان</button>
   <button class="btn alt" id="dgb">🩺 عیب‌یابی اتصال</button><div id="dg" class="sub"></div>
   <button class="btn" id="save">ذخیره و به‌روزرسانی</button>
   <button class="btn alt" id="notif">فعال‌سازی اعلان سیستمی</button>
+  <button class="btn alt" id="pt-rapp" style="color:var(--r)">⚠️ پاک کردن همه داده‌های اپ</button><div class="hint">همه چیز (کیف پول تستی، دیده‌بان، هشدارها، تنظیمات، اتصال ربات) از روی همین گوشی پاک می‌شه.</div>
 </section>
 
 <div class="sheet" id="sheet"><div id="sbody"></div></div>
 
 <button id="fab" class="fab">⚡</button>
 <div class="sheet" id="qsheet"><div><div class="glass" style="padding:10px 12px;margin:0"><div class="top"><b>⚡ خرید و فروش تستی سریع</b><span class="sub" id="qt-bal"></span></div>
-    <div class="bar" style="margin-top:8px"><select id="qt-c"></select><input id="qt-a" type="number" inputmode="decimal" class="ltr" placeholder="مبلغ خرید"></div>
+    <div class="bar" style="margin-top:8px"><select id="qt-c"></select><input id="qt-a" type="text" inputmode="decimal" class="ltr money" placeholder="مبلغ خرید"></div>
     <div class="bar" style="margin:0"><button class="btn" style="margin:0;background:var(--g)" onclick="qtGo('buy')">🎮 خرید</button><button class="btn alt" style="margin:0" onclick="qtGo(.5)">فروش نصف</button><button class="btn" style="margin:0;background:var(--r)" onclick="qtGo(1)">فروش همه</button></div></div><button class="btn alt" onclick="$('qsheet').classList.remove('on')">بستن</button></div></div>
+<div class="sheet" id="tsheet"><div id="tbody"></div></div>
 <nav id="nav">
   <button data-t="market" class="on"><span>📊</span>بازار</button>
   <button data-t="watch"><span>⭐</span>دیده‌بان</button>
@@ -310,7 +347,7 @@ async function refresh(){
     post(out);results=out;
     $("err").textContent=out.length?(fails?`${fails} ارز داده کندل نداشتن (${ferr})`:""):`داده‌ای دریافت نشد${ferr?" — "+ferr:""}`;
     $("meta").textContent="به‌روزرسانی: "+new Date().toLocaleTimeString("fa-IR")+" · "+out.length+" ارز";$("dot").className="dot ok";
-    alerts(out);priceAlerts(out);myAlerts(out);autoTrade(out);render();wsStart();setLive()
+    alerts(out);priceAlerts(out);myAlerts(out);autoTrade(out);render();wsStart();setLive();botSync()
   }catch(e){$("err").textContent="خطا: "+e.message+" (پروفایل ← عیب‌یابی اتصال)";$("meta").textContent="قطع"}
   finally{loading=false;$("rf").classList.remove("spin")}}
 
@@ -324,7 +361,14 @@ function alerts(list){for(const a of list){
 let bt;function banner(t,x){const b=$("banner");b.textContent=t;if(x){const d=document.createElement("div");d.innerHTML=x;b.appendChild(d)}b.style.display="block";clearTimeout(bt);bt=setTimeout(()=>b.style.display="none",x?12000:6000)}
 
 // ---- render ----
-const fmt=n=>n.toLocaleString("en-US",{maximumSignificantDigits:7});
+const fmt=n=>{n=+n;if(!isFinite(n))return"—";const a=Math.abs(n);if(a>=1000)return Math.round(n).toLocaleString("en-US");return Number(n.toPrecision(7)).toLocaleString("en-US",{maximumFractionDigits:10})};
+const fm=n=>{n=+n;if(!isFinite(n))return"—";const a=Math.abs(n);if(a>=1000)return Math.round(n).toLocaleString("en-US");return n.toLocaleString("en-US",{maximumFractionDigits:a>=1?2:6})};
+const N=x=>+String(x==null?"":x).replace(/,/g,"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))||0;
+const fi=n=>{if(!isFinite(+n))return"";const[a,b]=String(Math.round(+n*1e8)/1e8).split(".");return a.replace(/\B(?=(\d{3})+(?!\d))/g,",")+(b?"."+b:"")};
+const cl=n=>n>=0?"up":"dn",sg=n=>(n>=0?"+":"-")+fm(Math.abs(n)),sp=p=>(p>=0?"+":"")+p.toFixed(2)+"%";
+document.addEventListener("input",e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains("money"))return;
+  let v=String(t.value).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^\d.]/g,"");const i=v.indexOf(".");if(i>=0)v=v.slice(0,i+1)+v.slice(i+1).replace(/\./g,"");
+  const[a,b]=v.split("."),o=(a||"0").replace(/\B(?=(\d{3})+(?!\d))/g,",")+(b!==undefined?"."+b:"");if(o!==t.value){const pos=t.selectionStart;t.value=o;try{t.setSelectionRange(pos,pos)}catch(err){}}});
 function cat(a){const t=adv(a).act;return t==="بخر"?"buy":["بفروش","سود بردار","خروج"].includes(t)?"sell":"hold"}
 function adv(a){const c=a.spark,S=Math.min(...c),R=Math.max(...c),rg=(R-S)||a.price*.02,buy=S+.25*rg,sell=R-.25*rg,stop=S*(1-a.vola),p=a.price,held=pf.some(h=>h.b===a.base&&h.q===quote)||pt.pos.some(h=>h.b===a.base&&h.q===quote);
   const G="#22c55e",Rd="#ef4444",Y="#f59e0b",N="#94a3b8";let act,col,short;
@@ -374,11 +418,11 @@ function sheet(id){const a=results.find(x=>x.id===id);if(!a)return;if(!ids.inclu
   <div class="kv"><span>خریدار ÷ فروشنده</span><b>${a.imb==null?"—":a.imb.toFixed(2)}</b></div>
   <div class="kv"><span>سطح ریسک</span><b>${["کم","متوسط","زیاد"][a.risk]||"—"}</b></div><div class="kv"><span>اسپرد (فاصله خرید و فروش)</span><b>${a.spread==null?"—":(a.spread*100).toFixed(2)+"%"}</b></div>
   <div class="kv"><span>همبستگی با BTC</span><b>${a.cb==null?"—":a.cb.toFixed(2)}</b></div><div class="kv"><span>ارزهای هم‌حرکت</span><b>${(a.peers||[]).map(x=>x.b+" "+x.c.toFixed(2)).join(" · ")||"—"}</b></div>
-  <input id="cap" type="number" inputmode="decimal" class="ltr" placeholder="سرمایه" style="margin-top:8px"><input id="rk" type="number" inputmode="decimal" class="ltr" value="1" placeholder="ریسک٪" style="margin-top:6px">
+  <input id="cap" type="text" inputmode="decimal" class="ltr money" placeholder="سرمایه" style="margin-top:8px"><input id="rk" type="number" inputmode="decimal" class="ltr" value="1" placeholder="ریسک٪" style="margin-top:6px">
   <div class="kv"><span>حجم پیشنهادی (تا حد ضرر)</span><b id="pos">—</b></div></details>
   <div class="bar" style="margin-top:8px"><button class="btn" data-pb="${a.id}" style="margin:0">🎮 خرید تستی</button>${pt.pos.some(x=>x.b===a.base&&x.q===quote)?`<button class="btn alt" data-ps="${a.base}|1" style="margin:0">فروش تستی</button>`:""}</div>
   <button class="btn alt" onclick="quickAlert('${a.id}')">🔔 هشدار قیمت</button><button class="btn" onclick="closeSheet()">بستن</button>`;
-  const calc=()=>{const C=+$("cap").value,R=+$("rk").value,d=(a.price-v.stop)/a.price;$("pos").textContent=C>0&&R>0&&d>0?fmt(Math.min(C,C*R/100/d)):"—"};
+  const calc=()=>{const C=N($("cap").value),R=+$("rk").value,d=(a.price-v.stop)/a.price;$("pos").textContent=C>0&&R>0&&d>0?fmt(Math.min(C,C*R/100/d)):"—"};
   $("cap").oninput=calc;$("rk").oninput=calc;$("sheet").classList.add("on")}
 function closeSheet(){$("sheet").classList.remove("on")}
 
@@ -398,9 +442,9 @@ function notify(m,x){banner(m,x);beep();if(navigator.vibrate)navigator.vibrate([
 let pas=JSON.parse(store.get("pas","[]")),pf=JSON.parse(store.get("pf","[]"));
 $("snd").value=store.get("snd","1");$("tst").onclick=()=>notify("🔔 این یک اعلان آزمایشی است");
 const sfx=q=>q==="usdt"?"USDT":"IRT",byId=(b,q)=>results.find(x=>x.id===b+sfx(q));
-$("pa-add").onclick=()=>{const b=$("pa-c").value.trim().toUpperCase(),p=+$("pa-p").value;if(!b||!(p>0))return banner("نماد و قیمت رو وارد کن");
+$("pa-add").onclick=()=>{const b=$("pa-c").value.trim().toUpperCase(),p=N($("pa-p").value);if(!b||!(p>0))return banner("نماد و قیمت رو وارد کن");
   pas.push({b,q:quote,d:$("pa-d").value,p});store.set("pas",JSON.stringify(pas));$("pa-p").value="";extras()};
-$("h-add").onclick=()=>{const b=$("h-c").value.trim().toUpperCase(),n=+$("h-q").value,p=+$("h-p").value;if(!b||!(n>0)||!(p>0))return banner("همه فیلدها رو پر کن");
+$("h-add").onclick=()=>{const b=$("h-c").value.trim().toUpperCase(),n=+$("h-q").value,p=N($("h-p").value);if(!b||!(n>0)||!(p>0))return banner("همه فیلدها رو پر کن");
   pf.push({b,q:quote,n,p});store.set("pf",JSON.stringify(pf));$("h-c").value=$("h-q").value=$("h-p").value="";extras();renderPT()};
 function priceAlerts(list){let ch=false;pas=pas.filter(x=>{if(x.q!==quote)return true;const a=list.find(r=>r.id===x.b+sfx(x.q));if(!a)return true;
   if((x.d==="up"&&a.price>=x.p)||(x.d==="down"&&a.price<=x.p)){notify(`🎯 ${x.b} به ${fmt(x.p)} رسید (الان ${fmt(a.price)})`);ch=true;return false}return true});
@@ -413,11 +457,11 @@ function extras(){
     const so=[...results].sort((a,b)=>b.chg-a.chg),chip=(a,c)=>`<span class="pill chip glass" data-id="${a.id}" style="color:${c}">${a.base} ${a.chg>=0?"+":""}${a.chg.toFixed(1)}%</span>`;
     $("movers").innerHTML=`<div class="sub">بیشترین رشد و افت ۲۴ ساعته (برای جزئیات بزن)</div>`+so.slice(0,3).map(a=>chip(a,"var(--g)")).join("")+so.slice(-3).reverse().map(a=>chip(a,"var(--r)")).join("")}
   $("pa-l").innerHTML=pas.map((x,i)=>`<div class="row"><span>${x.b}/${x.q.toUpperCase()} ${x.d==="up"?"بالاتر از":"پایین‌تر از"} ${fmt(x.p)}</span><button class="star" data-pd="${i}">🗑</button></div>`).join("");
-  $("h-l").innerHTML=pf.map((h,i)=>{const a=byId(h.b,h.q);let r=`<span class="sub">برای دیدن، بازار ${h.q==="usdt"?"تتر":"تومان"} رو انتخاب کن</span>`;
-    if(a){const pn=(a.price/h.p-1)*100,v=a.price*h.n,w=a.score<=-20?" ⚠️ سیگنال فروش":a.score>=20?" ✅ سیگنال مثبت":"";
-      r=`<span>ارزش: ${fmt(v)} <b class="${pn>=0?"up":"dn"}" dir="ltr">${pn>=0?"+":""}${pn.toFixed(1)}%</b>${w}</span>`}
-    return`<div class="row"><span><b>${h.b}</b> × ${h.n}</span>${r}<button class="star" data-hd="${i}">🗑</button></div>`}).join("")}
-function calcAll(){const g=i=>+$(i).value;
+  $("h-l").innerHTML=pf.map((h,i)=>{const a=byId(h.b,h.q),cost=h.n*h.p;
+    if(!a)return`<div class="row"><span><b>${h.b}</b> × ${fmt(h.n)}</span><span class="sub">برای دیدن، بازار ${h.q==="usdt"?"تتر":"تومان"} رو انتخاب کن</span><button class="star" data-hd="${i}">🗑</button></div>`;
+    const v=a.price*h.n,pl=v-cost,w=a.score<=-20?" ⚠️ سیگنال فروش":a.score>=20?" ✅ سیگنال مثبت":"";
+    return`<div class="row" style="align-items:flex-start"><span><b>${h.b}</b> × ${fmt(h.n)}${w}<br><small class="sub">خرید ${fmt(h.p)} ← الان ${fmt(a.price)}</small></span><span style="text-align:left">${fm(v)}<br><b class="${cl(pl)}" dir="ltr">${sg(pl)} (${sp(pl/cost*100)})</b></span><button class="star" data-hd="${i}">🗑</button></div>`}).join("")||'<div class="sub">هنوز دارایی‌ای ثبت نکردی.</div>'}
+function calcAll(){const g=i=>N($(i).value);
   {const b=g("c1b"),sl=g("c1s"),n=g("c1n"),f=g("c1f")/100;if(b>0&&sl>0&&n>0){const cost=b*n*(1+f),pl=sl*n*(1-f)-cost;$("c1o").innerHTML=`سود/زیان خالص: <b class="${pl>=0?"up":"dn"}" dir="ltr">${fmt(pl)} (${(pl/cost*100).toFixed(1)}%)</b>`}else $("c1o").textContent="—"}
   {const B=g("db"),N=Math.round(g("dn")),P=g("dp"),D=g("dd")/100;if(B>0&&N>0&&P>0){let h="";for(let i=0;i<N;i++)h+=`<div class="row"><span>پله ${i+1}: قیمت ${fmt(P*(1-D*i))}</span><b>${fmt(B/N)}</b></div>`;$("do").innerHTML=h}else $("do").textContent="—"}
   {const e=g("re"),st=g("rs"),t=g("rt"),C=g("rc"),k=g("rk2")/100;if(e>0&&st>0&&t>0&&e>st&&t>e){const rk=(e-st)/e,rr=(t-e)/(e-st);$("ro").innerHTML=`نسبت سود به ضرر: <b>${rr.toFixed(2)}</b> ${rr>=2?"✅":"⚠️ (بهتره ≥۲ باشه)"}`+(C>0&&k>0?`<br>حجم معامله: <b>${fmt(Math.min(C,C*k/rk))}</b>`:"")}else $("ro").textContent="ورود باید بالاتر از حد ضرر و هدف بالاتر از ورود باشه"}}
@@ -429,32 +473,91 @@ let tx0=0;$("sheet").addEventListener("touchstart",e=>{tx0=e.touches[0].clientX}
 let pt=JSON.parse(store.get("pt",'{"cash":{"usdt":1000,"irt":50000000},"init":{"usdt":1000,"irt":50000000},"pos":[],"h":[]}'));
 const FEE=.0035,svpt=()=>store.set("pt",JSON.stringify(pt)),now=()=>new Date().toLocaleString("fa-IR");
 $("pt-amt").value=store.get("ptAmt","100");$("pt-amt").addEventListener("input",()=>{store.set("ptAmt",$("pt-amt").value);renderPT()});
-$("pt-rst").onclick=()=>{const v=+$("pt-set").value;if(!(v>0))return banner("موجودی اولیه رو وارد کن");pt.cash[quote]=pt.init[quote]=v;pt.pos=pt.pos.filter(x=>x.q!==quote);pt.h=pt.h.filter(h=>h.q!==quote);svpt();banner("حساب تستی ریست شد");renderPT()};
-function ptBuy(id,amt,why){const a=results.find(x=>x.id===id);amt=amt||+$("pt-amt").value;if(!a)return banner("قیمت در دسترس نیست");
-  if(!(amt>0))return banner("اول مبلغ هر خرید رو تو تب تمرین وارد کن");const c=pt.cash[quote];if(amt>c)return banner("موجودی تستی کافی نیست");
+const dk=t=>{const d=new Date(t||Date.now());return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const fa=d=>new Date(d+"T12:00:00").toLocaleDateString("fa-IR"),ask=m=>typeof confirm==="function"?confirm(m):true;
+pt.lots=pt.lots||pt.pos.map(x=>({id:"m"+Math.random().toString(36).slice(2,6),b:x.b,q:x.q,n0:x.n,n:x.n,amt:x.n*x.cost,t:Date.now(),p:x.cost}));
+function lotCost(b,q,qty,unit){let need=qty,cost=0;for(const l of pt.lots.filter(x=>x.b===b&&x.q===q).sort((m,n)=>m.t-n.t)){if(need<=1e-15)break;const k=Math.min(l.n,need);cost+=l.amt*(k/l.n0);need-=k}if(need>1e-12)cost+=need*unit;return cost}
+function ptBuy(id,amt,why){const a=results.find(x=>x.id===id);amt=amt||N($("pt-amt").value);if(!a)return banner("قیمت در دسترس نیست");
+  if(!(amt>0))return banner("مبلغ خرید رو وارد کن");const c=pt.cash[quote];if(amt>c)return banner("موجودی تستی کافی نیست");
   const n=amt*(1-FEE)/a.price,ex=pt.pos.find(x=>x.b===a.base&&x.q===quote);
   if(ex){ex.cost=(ex.cost*ex.n+a.price*n)/(ex.n+n);ex.n+=n}else pt.pos.push({b:a.base,q:quote,n,cost:a.price});
-  pt.cash[quote]=c-amt;pt.h.unshift({t:now(),b:a.base,q:quote,s:"خرید"+(why?" 🤖":""),n,p:a.price,amt});pt.h=pt.h.slice(0,40);svpt();(why?notify:banner)(`🎮${why?" 🤖":""} خرید تستی ${a.base} با ${fmt(amt)} انجام شد`);extras();renderPT()}
+  pt.lots.push({id:Date.now()+"_"+Math.random().toString(36).slice(2,6),b:a.base,q:quote,n0:n,n,amt,t:Date.now(),p:a.price});
+  pt.cash[quote]=c-amt;pt.h.unshift({t:now(),ts:Date.now(),d:dk(),b:a.base,q:quote,s:"خرید"+(why?" 🤖":""),n,p:a.price,amt});pt.h=pt.h.slice(0,200);svpt();
+  (why?notify:banner)(`🎮${why?" 🤖":""} خرید تستی ${a.base} با ${fm(amt)} انجام شد`);extras();renderPT();return true}
 function ptSell(base,f,why){const a=byId(base,quote),ex=pt.pos.find(x=>x.b===base&&x.q===quote);if(!a)return banner("قیمت در دسترس نیست");if(!ex)return banner("این ارز رو تو کیف پول تستی نداری");
-  const n=ex.n*f,rev=n*a.price*(1-FEE),pl=rev-n*ex.cost;pt.cash[quote]+=rev;ex.n-=n;if(ex.n<1e-12)pt.pos=pt.pos.filter(x=>x!==ex);
-  pt.h.unshift({t:now(),b:base,q:quote,s:"فروش"+(why?" 🤖":""),n,p:a.price,amt:rev,pl});pt.h=pt.h.slice(0,40);svpt();(why?notify:banner)(`🎮${why?" 🤖":""} فروش تستی ${base}${why?" ("+why+")":""}: ${pl>=0?"سود":"زیان"} ${fmt(Math.abs(pl))}`);extras();renderPT()}
-function renderPT(){const q=quote,P=pt.pos.filter(x=>x.q===q);let val=0;
+  const n=ex.n*f,rev=n*a.price*(1-FEE),cost=lotCost(base,quote,n,ex.cost),pl=rev-cost;
+  let need=n;for(const l of pt.lots.filter(x=>x.b===base&&x.q===quote).sort((m,k)=>m.t-k.t)){if(need<=1e-15)break;const k=Math.min(l.n,need);l.n-=k;need-=k}
+  pt.lots=pt.lots.filter(l=>l.n>1e-12);pt.cash[quote]+=rev;ex.n-=n;if(ex.n<1e-12)pt.pos=pt.pos.filter(x=>x!==ex);
+  pt.h.unshift({t:now(),ts:Date.now(),d:dk(),b:base,q:quote,s:"فروش"+(why?" 🤖":""),n,p:a.price,amt:rev,pl,cost});pt.h=pt.h.slice(0,200);svpt();
+  (why?notify:banner)(`🎮${why?" 🤖":""} فروش تستی ${base}${why?" ("+why+")":""}: ${pl>=0?"سود":"زیان"} ${fm(Math.abs(pl))}`);extras();renderPT();return true}
+// --- trade sheet: amount is shown first, you can change it, then confirm ---
+let ts=null;
+function openTrade(side,key,preset){let a;const lab=quote==="usdt"?"تتر":"تومان";
+  if(side==="buy"){a=results.find(x=>x.id===key);if(!a)return banner("قیمت در دسترس نیست");const cash=pt.cash[quote];if(!(cash>0))return banner("موجودی نقد تستی صفره؛ از «مدیریت مبلغ» شارژ کن");
+    ts={side,id:key,base:a.base,amt:Math.min(preset||N($("pt-amt").value)||Math.floor(cash*.1),cash)}}
+  else{const ex=pt.pos.find(x=>x.b===key&&x.q===quote);a=byId(key,quote);if(!a)return banner("قیمت در دسترس نیست");if(!ex)return banner("این ارز رو تو کیف پول تستی نداری");ts={side,base:key,frac:Math.min(1,preset||1)}}
+  const v=adv(a),ex=pt.pos.find(x=>x.b===a.base&&x.q===quote);
+  $("tbody").innerHTML=side==="buy"?`<div class="top"><b style="font-size:19px">🛒 خرید ${a.base}</b><span class="sub">قیمت ${fmt(a.price)} ${lab}</span></div><p style="margin:6px 0;line-height:1.8">💬 ${v.short}</p>
+   <div class="kv"><span>موجودی نقد</span><b>${fm(pt.cash[quote])} ${lab}</b></div>
+   <label>مبلغ خرید (${lab})</label><div class="bar"><button class="pill glass" data-ts="-1">➖</button><input id="ts-amt" type="text" inputmode="decimal" class="ltr money" style="text-align:center"><button class="pill glass" data-ts="1">➕</button></div>
+   <div class="bar">${[10,25,50,100].map(p=>`<button class="pill glass" data-tp="${p}">${p===100?"همه":p+"٪"}</button>`).join("")}</div><div id="ts-info"></div>
+   <button class="btn" id="ts-go" style="background:var(--g)">✅ خرید</button><button class="btn alt" onclick="$('tsheet').classList.remove('on')">انصراف</button>`
+  :`<div class="top"><b style="font-size:19px">💰 فروش ${a.base}</b><span class="sub">قیمت ${fmt(a.price)} ${lab}</span></div><p style="margin:6px 0;line-height:1.8">💬 ${v.short}</p>
+   <div class="kv"><span>موجودی این ارز</span><b>${fmt(ex.n)}</b></div>
+   <label>چند درصدش رو بفروشم؟</label><div class="bar"><button class="pill glass" data-tf="-5">➖</button><b id="ts-pct" style="flex:1;text-align:center;font-size:22px"></b><button class="pill glass" data-tf="5">➕</button></div>
+   <div class="bar">${[25,50,75,100].map(p=>`<button class="pill glass" data-tfp="${p}">${p===100?"همه":p+"٪"}</button>`).join("")}</div><div id="ts-info"></div>
+   <button class="btn" id="ts-go" style="background:var(--r)">✅ فروش</button><button class="btn alt" onclick="$('tsheet').classList.remove('on')">انصراف</button>`;
+  if(side==="buy"){$("ts-amt").value=fi(ts.amt);$("ts-amt").oninput=tsUpd}
+  $("ts-go").onclick=()=>{if(!ts)return;const t=ts;const ok=t.side==="buy"?ptBuy(t.id,N($("ts-amt").value)):ptSell(t.base,t.frac);if(ok){ts=null;$("tsheet").classList.remove("on")}};
+  tsUpd();$("tsheet").classList.add("on")}
+function tsUpd(){if(!ts)return;const lab=quote==="usdt"?"تتر":"تومان",a=ts.side==="buy"?results.find(x=>x.id===ts.id):byId(ts.base,quote);if(!a)return;
+  if(ts.side==="buy"){const amt=N($("ts-amt").value),cash=pt.cash[quote],ok=amt>0&&amt<=cash;ts.amt=amt;
+    $("ts-info").innerHTML=`<div class="kv"><span>مقدار ${a.base} که می‌گیری</span><b>${fmt(amt*(1-FEE)/a.price)}</b></div><div class="kv"><span>کارمزد تقریبی</span><b>${fm(amt*FEE)} ${lab}</b></div><div class="kv"><span>موجودی نقد بعد از خرید</span><b class="${ok?"":"dn"}">${fm(cash-amt)} ${lab}</b></div>${amt>cash?'<div class="err">مبلغ از موجودی بیشتره.</div>':""}`;$("ts-go").disabled=!ok}
+  else{const ex=pt.pos.find(x=>x.b===ts.base&&x.q===quote);if(!ex)return;const n=ex.n*ts.frac,rev=n*a.price*(1-FEE),pl=rev-lotCost(ts.base,quote,n,ex.cost);
+    $("ts-pct").textContent=Math.round(ts.frac*100)+"٪";
+    $("ts-info").innerHTML=`<div class="kv"><span>مقدار فروش</span><b>${fmt(n)}</b></div><div class="kv"><span>دریافتی بعد از کارمزد</span><b>${fm(rev)} ${lab}</b></div><div class="kv"><span>سود/زیان این فروش</span><b class="${cl(pl)}" dir="ltr">${sg(pl)} ${lab}</b></div>`;$("ts-go").disabled=false}}
+function renderPT(){const q=quote,P=pt.pos.filter(x=>x.q===q),L=pt.lots.filter(l=>l.q===q),T=dk(),lab=q==="usdt"?"تتر":"تومان";let val=0;
   P.forEach(x=>{const a=byId(x.b,q);x.px=a?a.price:x.cost;val+=x.n*x.px});
-  const cash=pt.cash[q],eq=cash+val,pl=(eq/pt.init[q]-1)*100,amt=+$("pt-amt").value||0;
-  $("pt-q").textContent=q==="usdt"?"بازار تتر":"بازار تومان";$("pf-sum").textContent=`کیف پول تستی: ${fmt(eq)} (${pl>=0?"+":""}${pl.toFixed(1)}%)`;$("hw").innerHTML=`${fmt(eq)} <span class="${pl>=0?"up":"dn"}" dir="ltr">${pl>=0?"+":""}${pl.toFixed(2)}%</span>`;
-  $("pt-bal").innerHTML=`موجودی: <b>${fmt(cash)}</b> · دارایی: <b>${fmt(val)}</b><br>ارزش کل: <b>${fmt(eq)}</b> <b class="${pl>=0?"up":"dn"}" dir="ltr">${pl>=0?"+":""}${pl.toFixed(2)}%</b>`;
-  const real=pt.h.filter(h=>h.q===q&&h.pl!=null).reduce((t,h)=>t+h.pl,0);
-  $("pt-bal").innerHTML+=`<br>سود/زیان فروش‌های انجام‌شده: <b class="${real>=0?"up":"dn"}" dir="ltr">${fmt(real)}</b>`;
+  const cash=pt.cash[q],eq=cash+val,tot=eq-pt.init[q],totp=tot/pt.init[q]*100,amt=N($("pt-amt").value);
+  const lpl=l=>{const a=byId(l.b,q),px=a?a.price:l.p;return l.n*px-l.amt*(l.n/l.n0)},H=pt.h.filter(h=>h.q===q);
+  const realized=H.reduce((t,h)=>t+(h.pl||0),0),unreal=L.reduce((t,l)=>t+lpl(l),0),todayR=H.filter(h=>h.d===T).reduce((t,h)=>t+(h.pl||0),0),todayU=L.filter(l=>dk(l.t)===T).reduce((t,l)=>t+lpl(l),0);
+  $("pt-q").textContent="بازار "+lab;$("pf-sum").textContent=`کیف پول تستی: ${fm(eq)} (${totp>=0?"+":""}${totp.toFixed(1)}%)`;
+  $("hw").innerHTML=`${fm(eq)} <span class="${cl(tot)}" dir="ltr">${sp(totp)}</span>`;
+  $("pt-bal").innerHTML=`نقد: <b>${fm(cash)}</b> · دارایی‌ها: <b>${fm(val)}</b> ${lab}<br>ارزش کل: <b>${fm(eq)}</b> <b class="${cl(tot)}" dir="ltr">${sp(totp)}</b>`;
   $("pt-alloc").innerHTML=eq>0?[{b:"نقد",v:cash},...P.map(x=>({b:x.b,v:x.n*x.px}))].filter(o=>o.v>0).map(o=>`<div class="row"><span style="width:44px">${o.b}</span><span style="flex:1"><div class="meter" style="margin:0"><i style="background:var(--b);left:0;width:${(o.v/eq*100).toFixed(1)}%"></i></div></span><b>${(o.v/eq*100).toFixed(0)}%</b></div>`).join(""):"";
+  $("pt-hold").innerHTML=P.length?P.map(x=>{const cost=L.filter(l=>l.b===x.b).reduce((t,l)=>t+l.amt*(l.n/l.n0),0)||x.n*x.cost,v=x.n*x.px,pl=v-cost,a=byId(x.b,q),vv=a?adv(a):null;
+    return`<div class="glass" style="padding:10px 12px;margin:6px 0"><div class="top"><b style="font-size:17px">${x.b}</b><b class="${cl(pl)}" dir="ltr">${sg(pl)} (${sp(pl/cost*100)})</b></div>
+    <div class="kv" style="border:0;padding:4px 0"><span>مقدار</span><b>${fmt(x.n)}</b></div>
+    <div class="kv" style="border:0;padding:4px 0"><span>میانگین خرید</span><b>${fmt(x.cost)} ${lab}</b></div>
+    <div class="kv" style="border:0;padding:4px 0"><span>قیمت الان</span><b>${fmt(x.px)} ${lab}</b></div>
+    <div class="kv" style="border:0;padding:4px 0"><span>ارزش فعلی</span><b>${fm(v)} ${lab}</b></div>
+    ${vv?`<div class="sub" style="margin:4px 0">${vv.short}</div>`:""}
+    <div class="bar" style="margin:6px 0 0"><button class="pill glass" data-ps="${x.b}|.5">فروش نصف</button><button class="pill" data-ps="${x.b}|1" style="background:var(--r);color:#fff">فروش همه</button></div></div>`}).join(""):'<div class="sub" style="padding:8px 0">هنوز چیزی نخریدی. از «بهترین فرصت‌ها» یا دکمه ⚡ شروع کن.</div>';
+  $("pt-pl").innerHTML=`<div class="kv"><span><b>سود/زیان کل</b></span><b class="${cl(tot)}" dir="ltr" style="font-size:16px">${sg(tot)} ${lab} (${sp(totp)})</b></div>
+   <div class="kv"><span>فروش‌های انجام‌شده (قطعی)</span><b class="${cl(realized)}" dir="ltr">${sg(realized)} ${lab}</b></div>
+   <div class="kv"><span>دارایی‌های فعلی (لحظه‌ای)</span><b class="${cl(unreal)}" dir="ltr">${sg(unreal)} ${lab}</b></div>
+   <div class="kv"><span>امروز — فروش قطعی</span><b class="${cl(todayR)}" dir="ltr">${sg(todayR)} ${lab}</b></div>
+   <div class="kv"><span>امروز — خریدهای باز</span><b class="${cl(todayU)}" dir="ltr">${sg(todayU)} ${lab}</b></div>`;
+  const days={};H.forEach(h=>{if(!h.d)return;const o=days[h.d]=days[h.d]||{b:0,ba:0,s:0,pl:0};if(h.pl!=null){o.s++;o.pl+=h.pl}else if(/^خرید/.test(h.s)){o.b++;o.ba+=h.amt}});
+  $("pt-daily").innerHTML=Object.keys(days).sort().reverse().slice(0,10).map(d=>{const o=days[d],u=L.filter(l=>dk(l.t)===d).reduce((t,l)=>t+lpl(l),0);
+    return`<div class="row" style="align-items:flex-start"><span><b>${fa(d)}</b><br><small class="sub">${o.b} خرید (${fm(o.ba)}) · ${o.s} فروش</small></span><span style="text-align:left">قطعی <b class="${cl(o.pl)}" dir="ltr">${sg(o.pl)}</b><br><small>خریدهای باز <b class="${cl(u)}" dir="ltr">${sg(u)}</b></small></span></div>`}).join("")+(Object.keys(days).length?`<div class="kv"><span><b>جمع کل</b></span><b class="${cl(tot)}" dir="ltr">${sg(tot)}</b></div>`:"")||'<div class="sub">هنوز معامله‌ای نداری.</div>';
+  $("pt-lots").innerHTML=[...L].sort((m,n)=>n.t-m.t).map(l=>{const a=byId(l.b,q),px=a?a.price:l.p,pl=lpl(l),cost=l.amt*(l.n/l.n0);
+    return`<div class="row" style="align-items:flex-start"><span><b>${l.b}</b> · ${fmt(l.n)}<br><small class="sub">${fa(dk(l.t))} · خرید ${fmt(l.p)} ← الان ${fmt(px)}</small></span><b class="${cl(pl)}" dir="ltr">${sg(pl)} (${sp(pl/cost*100)})</b></div>`}).join("")||'<div class="sub">خرید بازی نداری.</div>';
   {const F=pf.filter(h=>h.q===q).map(h=>({h,a:byId(h.b,q)})).filter(o=>o.a),cs=F.reduce((t,o)=>t+o.h.n*o.h.p,0),vl=F.reduce((t,o)=>t+o.h.n*o.a.price,0);
-   $("rw-tot").innerHTML=F.length?`ارزش فعلی: <b>${fmt(vl)}</b> · سود/زیان: <b class="${vl>=cs?"up":"dn"}" dir="ltr">${((vl/cs-1)*100).toFixed(1)}%</b>`:"—"}
+   $("rw-tot").innerHTML=F.length?`ارزش فعلی: <b>${fm(vl)}</b> · سود/زیان: <b class="${cl(vl-cs)}" dir="ltr">${sg(vl-cs)} (${sp((vl/cs-1)*100)})</b>`:"—"}
   const A=results.map(a=>({a,v:adv(a)})),B=A.filter(x=>x.v.act==="بخر").sort((m,n)=>n.a.score-m.a.score).slice(0,3),
     W=A.filter(x=>x.a.score>=20&&x.v.act!=="بخر"&&!P.some(p=>p.b===x.a.base)).sort((m,n)=>n.a.score-m.a.score).slice(0,3);
-  $("pt-buy").innerHTML=(B.map(x=>`<div class="row glass" style="padding:8px 12px;margin:4px 0"><span><b>${x.a.base}</b> <small class="sub">${fmt(x.a.price)} · امتیاز ${x.a.score}</small><br><small class="sub">${x.v.short}</small></span><button class="pill" data-pb="${x.a.id}" style="background:var(--g);color:#fff">خرید ${fmt(amt)}</button></div>`).join("")||`<div class="sub">الان فرصت خوبی نیست؛ صبر کن.</div>`)+(W.length?`<div class="sub" style="margin-top:6px">⏳ منتظر بمون: ${W.map(x=>`${x.a.base} (زیر ${fmt(x.v.buy)})`).join("، ")}</div>`:"");
+  $("pt-buy").innerHTML=(B.map(x=>`<div class="row glass" style="padding:8px 12px;margin:4px 0"><span><b>${x.a.base}</b> <small class="sub">${fmt(x.a.price)} · امتیاز ${x.a.score}</small><br><small class="sub">${x.v.short}</small></span><button class="pill" data-pb="${x.a.id}" style="background:var(--g);color:#fff">خرید</button></div>`).join("")||'<div class="sub">الان فرصت خوبی نیست؛ صبر کن.</div>')+(W.length?`<div class="sub" style="margin-top:6px">⏳ منتظر بمون: ${W.map(x=>`${x.a.base} (زیر ${fmt(x.v.buy)})`).join("، ")}</div>`:"");
   const S=P.map(x=>({x,a:byId(x.b,q)})).filter(o=>o.a).map(o=>({...o,v:adv(o.a)})).filter(o=>["بفروش","سود بردار","خروج"].includes(o.v.act));
-  $("pt-sell").innerHTML=S.map(o=>{const pn=(o.a.price/o.x.cost-1)*100;return`<div class="row glass" style="padding:8px 12px;margin:4px 0"><span><b>${o.x.b}</b> <b class="${pn>=0?"up":"dn"}" dir="ltr">${pn>=0?"+":""}${pn.toFixed(1)}%</b><br><small class="sub">${o.v.short}</small></span><button class="pill" data-ps="${o.x.b}|1" style="background:var(--r);color:#fff">فروش همه</button></div>`}).join("")||`<div class="sub">فعلاً چیزی برای فروش پیشنهاد نمی‌شه.</div>`;
-  $("pt-pos").innerHTML=P.map(x=>{const pn=(x.px/x.cost-1)*100;return`<div class="row"><span><b>${x.b}</b> ${fmt(x.n)} <b class="${pn>=0?"up":"dn"}" dir="ltr">${pn>=0?"+":""}${pn.toFixed(1)}%</b></span><span><button class="pill glass" data-ps="${x.b}|.5">نصف</button> <button class="pill glass" data-ps="${x.b}|1">همه</button></span></div>`}).join("")||`<div class="sub">هنوز چیزی نخریدی.</div>`;
-  $("pt-h").innerHTML=pt.h.filter(h=>h.q===q).slice(0,12).map(h=>`<div class="row"><span>${h.s}${h.p?` ${h.b} · ${fmt(h.p)}`:""}</span>${h.pl!=null?`<b class="${h.pl>=0?"up":"dn"}" dir="ltr">${h.pl>=0?"+":""}${fmt(h.pl)}</b>`:`<span>${fmt(h.amt)}</span>`}</div>`).join("")||`<div class="sub">تاریخچه خالیه.</div>`}
+  $("pt-sell").innerHTML=S.map(o=>{const pn=(o.a.price/o.x.cost-1)*100;return`<div class="row glass" style="padding:8px 12px;margin:4px 0"><span><b>${o.x.b}</b> <b class="${cl(pn)}" dir="ltr">${pn>=0?"+":""}${pn.toFixed(1)}%</b><br><small class="sub">${o.v.short}</small></span><button class="pill" data-ps="${o.x.b}|1" style="background:var(--r);color:#fff">فروش</button></div>`}).join("")||'<div class="sub">فعلاً چیزی برای فروش پیشنهاد نمی‌شه.</div>';
+  $("pt-h").innerHTML=H.slice(0,15).map(h=>`<div class="row"><span>${h.d?fa(h.d)+" · ":""}${h.s}${h.p?` ${h.b} · ${fmt(h.p)}`:""}</span>${h.pl!=null?`<b class="${cl(h.pl)}" dir="ltr">${sg(h.pl)}</b>`:`<span>${fm(h.amt)}</span>`}</div>`).join("")||'<div class="sub">تاریخچه خالیه.</div>'}
+// --- resets ---
+$("pt-rst").onclick=()=>{const v=N($("pt-set").value);if(!(v>0))return banner("موجودی اولیه رو وارد کن");if(!ask("دارایی‌ها و معامله‌های تستی این بازار پاک می‌شن و موجودی می‌شه "+fm(v)+". ادامه می‌دی؟"))return;
+  pt.cash[quote]=pt.init[quote]=v;pt.pos=pt.pos.filter(x=>x.q!==quote);pt.lots=pt.lots.filter(x=>x.q!==quote);pt.h=pt.h.filter(h=>h.q!==quote);svpt();banner("کیف پول تستی این بازار ریست شد");extras();renderPT();qtFill()};
+$("pt-rall").onclick=()=>{if(!ask("همه چیز کیف پول تستی (هر دو بازار: موجودی، دارایی‌ها، خریدها و تاریخچه) پاک و به حالت اول برمی‌گرده. مطمئنی؟"))return;
+  pt={cash:{usdt:1000,irt:50000000},init:{usdt:1000,irt:50000000},pos:[],lots:[],h:[]};svpt();banner("کیف پول تستی کامل ریست شد");extras();renderPT();qtFill()};
+$("pt-rapp").onclick=()=>{if(!ask("همه داده‌های اپ (کیف پول تستی، دیده‌بان، هشدارها، تنظیمات و اتصال ربات) از روی این گوشی پاک می‌شه. مطمئنی؟"))return;
+  try{localStorage.clear()}catch(e){}if(typeof location!=="undefined")location.reload()};
 // ---- wallet tools, quick trade, instant alerts ----
 $("wo").value=store.get("wo","0");
 const mine=()=>new Set([...watch,...pf.filter(h=>h.q===quote).map(h=>h.b),...pt.pos.filter(h=>h.q===quote).map(h=>h.b)]);
@@ -462,27 +565,32 @@ let lastCat={};
 function myAlerts(list){const m=mine();for(const a of list){if(!m.has(a.base))continue;const c=cat(a),pc=lastCat[a.id];lastCat[a.id]=c;
   if(pc&&pc!==c&&c!=="hold"){const v=adv(a),held=pt.pos.some(x=>x.b===a.base&&x.q===quote);
     notify(`${c==="buy"?"🟢":"🔴"} ${a.base}: ${v.act} — ${v.short}`,`<button class="pill chip" data-id="${a.id}" style="margin:6px 4px 0 0;background:var(--b);color:#fff">جزئیات</button>`+(c==="buy"?`<button class="pill" data-pb="${a.id}" style="margin-top:6px;background:var(--g);color:#fff">🎮 خرید تستی</button>`:held?`<button class="pill" data-ps="${a.base}|1" style="margin-top:6px;background:var(--r);color:#fff">🎮 فروش تستی</button>`:""))}}}
-function walletMove(sign){const v=+$("pt-chg").value;if(!(v>0))return banner("مبلغ رو وارد کن");
+function walletMove(sign){const v=N($("pt-chg").value);if(!(v>0))return banner("مبلغ رو وارد کن");
   if(sign<0&&v>pt.cash[quote])return banner("موجودی نقد کافی نیست");
-  pt.cash[quote]+=sign*v;pt.init[quote]=Math.max(1,pt.init[quote]+sign*v);pt.h.unshift({t:now(),b:"",q:quote,s:sign>0?"شارژ":"برداشت",n:0,p:0,amt:v});
+  pt.cash[quote]+=sign*v;pt.init[quote]=Math.max(1,pt.init[quote]+sign*v);pt.h.unshift({t:now(),ts:Date.now(),d:dk(),b:"",q:quote,s:sign>0?"شارژ":"برداشت",n:0,p:0,amt:v});
   svpt();$("pt-chg").value="";banner(`🎮 ${fmt(v)} ${sign>0?"به کیف پول تستی اضافه شد":"از کیف پول تستی برداشته شد"}`);renderPT();qtFill()}
 $("pt-add").onclick=()=>walletMove(1);$("pt-wd").onclick=()=>walletMove(-1);
 $("wSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;[...$("wSeg").children].forEach(x=>x.classList.toggle("on",x===b));
-  $("w-paper").style.display=b.dataset.w2==="paper"?"block":"none";$("w-real").style.display=b.dataset.w2==="real"?"block":"none"};
+  for(const k of["paper","real","bot"])$("w-"+k).style.display=b.dataset.w2===k?"block":"none";if(b.dataset.w2==="bot")botSync(true)};
 function qtFill(){const sel=$("qt-c"),sig=results.map(a=>a.id+adv(a).act).join(),cur=sel.value;
   if(sel.dataset.sig!==sig){sel.dataset.sig=sig;sel.innerHTML=[...results].sort((a,b)=>b.score-a.score).map(a=>`<option value="${a.id}">${a.base} · ${adv(a).act}</option>`).join("");if(cur&&results.some(a=>a.id===cur))sel.value=cur}
   $("qt-bal").textContent="موجودی: "+fmt(pt.cash[quote]);if(document.activeElement!==$("qt-a"))$("qt-a").value=$("pt-amt").value}
 function qtGo(x){const id=$("qt-c").value,a=results.find(r=>r.id===id);if(!a)return banner("اول یک ارز انتخاب کن");
-  if(x==="buy")ptBuy(id,+$("qt-a").value);else ptSell(a.base,x)}
+  $("qsheet").classList.remove("on");if(x==="buy")openTrade("buy",id,N($("qt-a").value));else openTrade("sell",a.base,x)}
 $("qt-a").oninput=()=>{$("pt-amt").value=$("qt-a").value;store.set("ptAmt",$("qt-a").value)};
 // ---- zones, auto trading, backtest, profile, diagnostics ----
 function zb(a,v){const rg=(v.R-v.S)||1,pos=Math.max(0,Math.min(100,(a.price-v.S)/rg*100));return`<div class="zb"><i style="left:calc(${pos}% - 1px)"></i></div>`}
 let au=Object.assign({m:"off",tp:8,sl:4,mx:50,n:3},JSON.parse(store.get("au","{}"))),cool={},semi={};
-function auUI(){[...$("auSeg").children].forEach(x=>x.classList.toggle("on",x.dataset.m===au.m));
-  $("au-s").textContent=au.m==="off"?"خاموشه. نیمه‌خودکار یا خودکار رو انتخاب کن.":`${au.m==="auto"?"خودکار":"نیمه‌خودکار"} · حد سود ${au.tp}٪ · حد ضرر ${au.sl}٪ · حداکثر ${au.mx}٪ سرمایه · ${au.n} ارز`;
+function auUI(){$("sw-semi").checked=au.m==="semi";$("sw-auto").checked=au.m==="auto";
+  const semiOn=au.m==="semi",autoOn=au.m==="auto";
+  if($("lbl-semi")){$("lbl-semi").textContent=semiOn?"روشن":"خاموش";$("lbl-semi").style.background=semiOn?"var(--g)":"";$("lbl-semi").style.color=semiOn?"#fff":""}
+  if($("lbl-auto")){$("lbl-auto").textContent=autoOn?"روشن":"خاموش";$("lbl-auto").style.background=autoOn?"var(--g)":"";$("lbl-auto").style.color=autoOn?"#fff":""}
+  $("au-s").textContent=au.m==="off"?"هر دو حالت خاموش است.":`${autoOn?"خودکار کامل":"نیمه‌خودکار"} روشن · حد سود ${au.tp}٪ · حد ضرر ${au.sl}٪ · سقف ${au.mx}٪ سرمایه · حداکثر ${au.n} ارز`;
   $("au-tp").value=au.tp;$("au-sl").value=au.sl;$("au-mx").value=au.mx;$("au-n").value=au.n}
 function auSave(){store.set("au",JSON.stringify(au));auUI()}
-$("auSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;au.m=b.dataset.m;auSave();if(au.m!=="off")banner(au.m==="auto"?"🤖 حالت خودکار روشن شد (فقط کیف پول تستی)":"🤖 حالت نیمه‌خودکار روشن شد")};
+function setMode(m){au.m=m;auSave();if(m!=="off")banner(m==="auto"?"🤖 حالت خودکار روشن شد (فقط کیف پول تستی)":"🤖 حالت نیمه‌خودکار روشن شد");else banner("🤖 معامله خودکار خاموش شد")}
+$("sw-semi").onchange=()=>{if($("sw-semi").checked){$("sw-auto").checked=false;setMode("semi")}else setMode("off")};
+$("sw-auto").onchange=()=>{if($("sw-auto").checked){$("sw-semi").checked=false;setMode("auto")}else setMode("off")};
 [["au-tp","tp"],["au-sl","sl"],["au-mx","mx"],["au-n","n"]].forEach(([i,k])=>$(i).addEventListener("input",()=>{const v=+$(i).value;if(v>0){au[k]=v;store.set("au",JSON.stringify(au));$("au-s").textContent=au.m==="off"?"خاموشه.":`${au.m==="auto"?"خودکار":"نیمه‌خودکار"} · حد سود ${au.tp}٪ · حد ضرر ${au.sl}٪ · حداکثر ${au.mx}٪ سرمایه · ${au.n} ارز`}}));
 auUI();
 function autoTrade(list){if(au.m==="off")return;const q=quote,T=Date.now(),P=pt.pos.filter(x=>x.q===q),ok=k=>!(semi[k]&&T-semi[k]<18e5);
@@ -490,7 +598,7 @@ function autoTrade(list){if(au.m==="off")return;const q=quote,T=Date.now(),P=pt.
     if(pn>=au.tp)why=`حد سود ${au.tp}٪`;else if(pn<=-au.sl)why=`حد ضرر ${au.sl}٪`;else if(v.act==="خروج")why="خروج";else if(cat(a)==="sell"&&pn>0)why="سیگنال فروش";
     if(!why)continue;
     if(au.m==="auto"){ptSell(x.b,1,why);cool[x.b]=T}else if(ok(x.b+"s")){semi[x.b+"s"]=T;notify(`🤖 پیشنهاد فروش ${x.b}: ${why}`,`<button class="pill" data-ps="${x.b}|1" style="margin-top:6px;background:var(--r);color:#fff">🎮 فروش تستی</button>`)}}
-  const amt=+$("pt-amt").value||0;if(!(amt>0))return;
+  const amt=N($("pt-amt").value)||0;if(!(amt>0))return;
   const P2=pt.pos.filter(x=>x.q===q),val=P2.reduce((t,x)=>{const a=list.find(r=>r.id===x.b+sfx(q));return t+x.n*(a?a.price:x.cost)},0),eq=pt.cash[q]+val,held=new Set(P2.map(x=>x.b));
   const cands=list.filter(a=>adv(a).act==="بخر"&&!held.has(a.base)&&!(cool[a.base]&&T-cool[a.base]<18e5)&&!(a.risk>=2)).sort((a,b)=>b.score-a.score);
   let cv=val,cnt=P2.length;
@@ -549,7 +657,7 @@ function wsTick(ch,d){if(!ch||!ch.startsWith("public:trades-"))return;const a=re
 function setLive(){const on=Date.now()-wsOk<20000,t=$("meta").textContent.replace(/ · 🟢 زنده$/,"");$("meta").textContent=t+(on?" · 🟢 زنده":"")}
 function liveRender(){if(liveT)return;liveT=setTimeout(()=>{liveT=0;const n=Date.now();if(n-chkT>5000){chkT=n;priceAlerts(results);myAlerts(results);autoTrade(results)}render();setLive()},1200)}
 $("wsel").value=store.get("ws","1");$("wsel").onchange=()=>{store.set("ws",$("wsel").value);if($("wsel").value==="1")wsStart();else wsStop()};
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){wsStart();refresh()}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){wsStart();refresh();botSync(false)}});
 function renderBest(){const el=$("best"),A=results.map(a=>({a,v:adv(a)})),B=A.filter(x=>x.v.act==="بخر").sort((m,n)=>n.a.score-m.a.score)[0],
   S=A.find(x=>cat(x.a)==="sell"&&(pt.pos.some(p=>p.b===x.a.base&&p.q===quote)||pf.some(p=>p.b===x.a.base&&p.q===quote))),
   row=(ic,x,btn)=>`<div class="row" style="border:0;padding:4px 0"><span>${ic} <b>${x.a.base}</b> <small class="sub">${x.v.short}</small></span><span>${btn}</span></div>`;
@@ -557,20 +665,56 @@ function renderBest(){const el=$("best"),A=results.map(a=>({a,v:adv(a)})),B=A.fi
    (S?row("⚠️",S,pt.pos.some(p=>p.b===S.a.base&&p.q===quote)?`<button class="pill" data-ps="${S.a.base}|1" style="background:var(--r);color:#fff">🎮 فروش</button>`:`<button class="pill chip" data-id="${S.a.id}" style="background:var(--b);color:#fff">جزئیات</button>`):"");
   el.style.display=results.length?"block":"none"}
 $("fab").onclick=()=>{qtFill();$("qsheet").classList.add("on")};
+// ---- telegram bot sync ----
+let botData=null,botSeen=+store.get("botSeen","0"),botTimer=null;
+const botCfg=()=>({u:(store.get("botUrl","")||"").replace(/\/$/,""),k:store.get("botKey","")});
+function botStartPoll(){clearInterval(botTimer);const c=botCfg();if(c.u&&c.k)botTimer=setInterval(()=>botSync(false),30000)}
+async function botSync(manual){const c=botCfg();if(!c.u||!c.k){botData=null;renderBot();return}
+  try{const r=await fetch(c.u+"/state",{headers:{"X-Key":c.k},"Cache-Control":"no-cache"});if(!r.ok)throw new Error(r.status===401?"کلید اشتباه است":"HTTP "+r.status);botData=await r.json();
+    const L=botData.log||[],newest=L.length?Math.max(...L.map(x=>+x.t||0)):0;
+    if(botSeen&&newest>botSeen){const nw=L.filter(x=>(+x.t||0)>botSeen);if(nw.length){banner(nw.length===1?`🤖 ربات ${nw[0].side==="buy"?"خرید":"فروش"} ${nw[0].base} ${nw[0].sim?"(آزمایشی)":"(واقعی)"} · ${fmt(nw[0].price)}`:`🤖 ربات ${nw.length} معامله جدید انجام داد`);
+      // اگر تب ربات باز است، فوراً لیست را تازه کن
+      if($("w-bot")&&$("w-bot").style.display!=="none")renderBot()}}
+    if(newest>botSeen){botSeen=newest;store.set("botSeen",String(botSeen))}
+    botStartPoll();
+  }catch(e){botData={err:e.message||String(e)}}
+  renderBot();if(manual&&botData&&botData.err)banner("اتصال به ربات ناموفق: "+botData.err);else if(manual&&botData&&!botData.err)banner("✅ وضعیت ربات به‌روز شد")}
+function renderBot(){const c=botCfg(),el=$("bot-st");if($("bot-url"))$("bot-url").value=c.u;if($("bot-key"))$("bot-key").value=c.k;
+  if(!c.u||!c.k){el.innerHTML='<span class="sub">هنوز به ربات وصل نیستی. از بخش «اتصال به ربات» آدرس Worker و کلید را وارد کن.</span>';$("bot-pos").innerHTML="";$("bot-log").innerHTML="";if($("bot-conn-hint"))$("bot-conn-hint").textContent="";return}
+  if(!botData){el.textContent="در حال دریافت از سرور ربات...";return}
+  if(botData.err){el.innerHTML=`<span class="dn">❌ اتصال ناموفق: ${botData.err}</span><div class="hint">آدرس و کلید را چک کن و مطمئن شو Worker را Deploy کرده‌ای. سپس تازه‌سازی بزن.</div>`;if($("bot-conn-hint"))$("bot-conn-hint").textContent="اتصال برقرار نشد.";return}
+  const m=botData.mode||{},lab=(m.quote||"usdt")==="usdt"?"تتر":"تومان",L=botData.log||[],T=dk(),R=L.filter(x=>x.pl!=null),tot=R.reduce((t,x)=>t+(+x.pl||0),0),td=R.filter(x=>dk(x.t)===T).reduce((t,x)=>t+(+x.pl||0),0);
+  const posCount=Object.keys(botData.pos||{}).length;
+  el.innerHTML=`حالت: <b>${m.dry?"🧪 آزمایشی":"⚠️ واقعی"}</b> · خودکار: <b>${{off:"خاموش",semi:"نیمه‌خودکار",auto:"خودکار"}[m.auto]||m.auto||"—"}</b> · بازار ${lab}<br>
+    موقعیت باز: <b>${posCount}</b> · معاملات ثبت‌شده: <b>${L.length}</b><br>
+    سود/زیان قطعی ربات: امروز <b class="${cl(td)}" dir="ltr">${sg(td)}</b> · کل <b class="${cl(tot)}" dir="ltr">${sg(tot)}</b>
+    <div class="sub">آخرین به‌روزرسانی سرور: ${botData.updated?new Date(botData.updated).toLocaleString("fa-IR"):"—"} · همگام‌سازی خودکار هر ۳۰ ثانیه</div>`;
+  if($("bot-conn-hint"))$("bot-conn-hint").textContent="✅ متصل است. اگر معامله جدید در تلگرام دیدی و اینجا نیست، چند ثانیه صبر کن یا تازه‌سازی بزن.";
+  $("bot-pos").innerHTML=Object.entries(botData.pos||{}).map(([b,p])=>{const a=quote===(m.quote||quote)?results.find(x=>x.id===b+((m.quote||quote)==="irt"?"IRT":"USDT")):null;
+    if(!a)return`<div class="row"><span><b>${b}</b> · ${fmt(p.qty)}<br><small class="sub">خرید ${fmt(p.cost)} ${lab} · برای قیمت لحظه‌ای، بازار ${lab} را در بالای صفحه بازار انتخاب کن</small></span></div>`;
+    const v=a.price*p.qty,cost=p.cost*p.qty,pl=v-cost;return`<div class="row" style="align-items:flex-start"><span><b>${b}</b> · ${fmt(p.qty)}<br><small class="sub">خرید ${fmt(p.cost)} ← الان ${fmt(a.price)}</small></span><span style="text-align:left">${fm(v)} ${lab}<br><b class="${cl(pl)}" dir="ltr">${sg(pl)} (${sp(pl/cost*100)})</b></span></div>`}).join("")||'<div class="sub">الان موقعیت بازی ندارد.</div>';
+  $("bot-log").innerHTML=L.slice(0,40).map(x=>`<div class="row" style="align-items:flex-start"><span>${x.side==="buy"?"🟢 خرید":"🔴 فروش"} <b>${x.base}</b> · ${fmt(x.qty)} @ ${fmt(x.price)}<br><small class="sub">${x.t?fa(dk(x.t))+" "+new Date(x.t).toLocaleTimeString("fa-IR"):"—"} · ${x.sim?"🧪 آزمایشی":"⚠️ واقعی"}${x.why?" · "+x.why:""}</small></span>${x.pl!=null?`<b class="${cl(x.pl)}" dir="ltr">${sg(x.pl)}</b>`:""}</div>`).join("")||'<div class="sub">هنوز معامله‌ای از ربات ثبت نشده. اگر در تلگرام پیام آمد و اینجا خالی است، کلید و آدرس را دوباره ذخیره کن و تازه‌سازی بزن.</div>'}
+$("bot-rf").onclick=()=>botSync(true);
+$("bot-save").onclick=()=>{store.set("botUrl",$("bot-url").value.trim());store.set("botKey",$("bot-key").value.trim());botData=null;botSeen=0;store.set("botSeen","0");botSync(true)};
+renderBot();botStartPoll();
 // ---- events ----
 document.addEventListener("click",e=>{
   const s=e.target.closest("[data-w]");if(s){e.stopPropagation();const b=s.dataset.w;watch=watch.includes(b)?watch.filter(x=>x!==b):[...watch,b];store.set("watch",JSON.stringify(watch));render();return}
   const pd=e.target.closest("[data-pd]");if(pd){pas.splice(+pd.dataset.pd,1);store.set("pas",JSON.stringify(pas));extras();return}
   const hd=e.target.closest("[data-hd]");if(hd){pf.splice(+hd.dataset.hd,1);store.set("pf",JSON.stringify(pf));extras();renderPT();return}
-  const pp=e.target.closest("[data-pp]");if(pp){const c=pt.cash[quote]*pp.dataset.pp/100;$("pt-amt").value=c>1000?Math.floor(c):Math.floor(c*100)/100;store.set("ptAmt",$("pt-amt").value);renderPT();qtFill();return}
-  const pb=e.target.closest("[data-pb]");if(pb){ptBuy(pb.dataset.pb);return}
-  const ps=e.target.closest("[data-ps]");if(ps){const[b,f]=ps.dataset.ps.split("|");ptSell(b,+f);return}
+  const pp=e.target.closest("[data-pp]");if(pp){const c=pt.cash[quote]*pp.dataset.pp/100;$("pt-amt").value=fi(c>1000?Math.floor(c):Math.floor(c*100)/100);store.set("ptAmt",$("pt-amt").value);renderPT();qtFill();return}
+  const tsb=e.target.closest("[data-ts]");if(tsb&&ts&&ts.side==="buy"){const st=Math.max(1,Math.round(pt.cash[quote]*.05));$("ts-amt").value=fi(Math.max(0,Math.min(pt.cash[quote],N($("ts-amt").value)+(+tsb.dataset.ts)*st)));tsUpd();return}
+  const tpb=e.target.closest("[data-tp]");if(tpb&&ts){$("ts-amt").value=fi(Math.floor(pt.cash[quote]*tpb.dataset.tp)/100);tsUpd();return}
+  const tfb=e.target.closest("[data-tf]");if(tfb&&ts&&ts.side==="sell"){ts.frac=Math.max(.05,Math.min(1,ts.frac+(+tfb.dataset.tf)/100));tsUpd();return}
+  const tfp=e.target.closest("[data-tfp]");if(tfp&&ts){ts.frac=+tfp.dataset.tfp/100;tsUpd();return}
+  const pb=e.target.closest("[data-pb]");if(pb){openTrade("buy",pb.dataset.pb);return}
+  const ps=e.target.closest("[data-ps]");if(ps){const[b,f]=ps.dataset.ps.split("|");openTrade("sell",b,+f);return}
   const c=e.target.closest(".card,.chip");if(c)sheet(c.dataset.id);
-  if(e.target===$("sheet"))closeSheet();if(e.target===$("qsheet"))$("qsheet").classList.remove("on")});
+  if(e.target===$("sheet"))closeSheet();if(e.target===$("qsheet"))$("qsheet").classList.remove("on");if(e.target===$("tsheet"))$("tsheet").classList.remove("on")});
 $("nav").onclick=e=>{const b=e.target.closest("button");if(!b)return;
   [...$("nav").children].forEach(x=>x.classList.toggle("on",x===b));
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.id==="t-"+b.dataset.t));scrollTo(0,0)};
-$("qSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;quote=b.dataset.q;{const d=$("pt-amt");if(d.value==="100"&&quote==="irt")d.value="5000000";else if(d.value==="5000000"&&quote==="usdt")d.value="100"}[...$("qSeg").children].forEach(x=>x.classList.toggle("on",x===b));results=[];lastStrong={};render();refresh()};
+$("qSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;quote=b.dataset.q;{const d=$("pt-amt"),v=N(d.value);if(v===100&&quote==="irt")d.value=fi(5000000);else if(v===5000000&&quote==="usdt")d.value="100"}[...$("qSeg").children].forEach(x=>x.classList.toggle("on",x===b));results=[];lastStrong={};render();refresh()};
 $("fSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;filter=b.dataset.f;[...$("fSeg").children].forEach(x=>x.classList.toggle("on",x===b));render()};
 $("search").oninput=render;$("sort").onchange=render;$("thr").oninput=()=>$("thrV").textContent=$("thr").value;
 function startTimer(){clearInterval(timer);timer=setInterval(refresh,+$("every").value*1000)}
