@@ -842,7 +842,7 @@ document.addEventListener("click",e=>{
   const pb=e.target.closest("[data-pb]");if(pb){openTrade("buy",pb.dataset.pb);return}
   const ps=e.target.closest("[data-ps]");if(ps){const[b,f]=ps.dataset.ps.split("|");openTrade("sell",b,+f);return}
   const c=e.target.closest(".card,.chip");if(c)sheet(c.dataset.id);
-  if(e.target===$("sheet"))closeSheet();if(e.target===$("qsheet"))$("qsheet").classList.remove("on");if(e.target===$("tsheet"))$("tsheet").classList.remove("on");if(e.target===$("aisheet"))$("aisheet").classList.remove("on")});
+  if(e.target===$("sheet"))closeSheet();if(e.target===$("qsheet")){$("qsheet").classList.remove("on");lockBody()}if(e.target===$("tsheet")){$("tsheet").classList.remove("on");lockBody()}if(e.target===$("aisheet")){$("aisheet").classList.remove("on");lockBody()}});
 $("nav").onclick=e=>{const b=e.target.closest("button");if(!b)return;
   ["sheet","qsheet","tsheet","aisheet"].forEach(id=>{const el=$(id);if(el)el.classList.remove("on")});document.body.style.overflow="";
   [...$("nav").children].forEach(x=>x.classList.toggle("on",x===b));
@@ -872,10 +872,23 @@ $("pt-csv").onclick=()=>{const rows=[["تاریخ","بازار","نوع","نما
 function aiNorm(t){return String(t||"").toLowerCase().replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/‌/g," ").trim()}
 function aiFindCoin(q){
   const qU=q.toUpperCase();
+  const stop=new Set(["کوین","کلاسیک","کش","سواپ"]);
   for(const a of results){
     if(new RegExp("\\b"+a.base+"\\b","i").test(qU)||qU.includes(a.id))return a;
-    const fa=FA_NAMES[a.base]||"";
-    if(fa&&fa.split(" ").some(w=>w.length>2&&q.includes(w)))return a;
+  }
+  const phrases={BTC:["بیت کوین","بیتکوین"],BCH:["بیت کوین کش"],ETC:["اتریوم کلاسیک"],ETH:["اتریوم"],BNB:["بایننس"],XRP:["ریپل"],ADA:["کاردانو"],DOGE:["دوج کوین","دوج"],SOL:["سولانا"],TRX:["ترون"],LTC:["لایت کوین","لایتکوین"],DOT:["پولکادات"],AVAX:["آوالانچ","اوالانچ"],LINK:["چین لینک","چینک لینک"],SHIB:["شیبا"],ATOM:["اتم","کازمس"],XLM:["استلار"],UNI:["یونی سواپ"],NEAR:["نیر"],TON:["تون کوین"],PEPE:["پپه"],SUI:["سویی"],APT:["آپتوس"],ARB:["آربیتروم"],OP:["اپتیمیزم"],FIL:["فایل کوین"],POL:["پالیگان","ماتیک"],MATIC:["پالیگان","ماتیک"]};
+  const pairs=[];
+  for(const a of results){
+    const arr=phrases[a.base];
+    if(arr)arr.forEach(p=>pairs.push([p,a]));
+    else{
+      const fa=FA_NAMES[a.base]||"";
+      if(fa)fa.split(" ").filter(w=>w.length>2&&!stop.has(w)).forEach(w=>pairs.push([w,a]));
+    }
+  }
+  pairs.sort((x,y)=>y[0].length-x[0].length);
+  for(const [p,a] of pairs){
+    if(q.includes(p))return a;
   }
   return null;
 }
@@ -883,27 +896,7 @@ function aiReply(raw){
   const q=aiNorm(raw);
   if(!results.length)return "هنوز داده‌های زنده از نوبیتکس دریافت نشده. چند ثانیه صبر کن یا دکمه 🔄 بالا رو بزن.";
   const lab=quote==="usdt"?"تتر":"تومان";
-  const coin=aiFindCoin(q);
-  if(coin){
-    const v=adv(coin),held=pt.pos.find(x=>x.b===coin.base&&x.q===quote);
-    let txt=`📌 تحلیل زنده ${coin.base} (${fmt(coin.price)} ${lab}):
-`+
-      `• پیشنهاد الان: ${v.act} (امتیاز ${coin.score} از ۱۰۰)
-`+
-      `• RSI: ${coin.rsi.toFixed(1)} | نوسان ساعتی: ${(coin.vola*100).toFixed(2)}% | ریسک: ${["کم","متوسط","زیاد"][coin.risk]}
-`+
-      `• منطقه خرید: زیر ${fmt(v.buy)} | هدف فروش: ${fmt(v.sell)} | حد ضرر: ${fmt(v.stop)}
-`+
-      `• دلیل: ${coin.why.slice(0,3).join("، ")}.`;
-    if(held){const pn=(coin.price/held.cost-1)*100;txt+=`
-
-💼 تو این ارز رو داری (میانگین ${fmt(held.cost)} · سود/زیان: ${pn>=0?"+":""}${pn.toFixed(1)}%).`}
-    if(v.act==="بخر")txt+=`
-
-✅ اگر می‌خواهی وارد شوی، با حد ضرر زیر ${fmt(v.stop)} وارد شو.`;
-    return txt;
-  }
-  if(q.includes("چرا")&&(q.includes("نخر")||q.includes("ربات")||q.includes("اتومات")||q.includes("خودکار"))){
+  if(q.includes("چرا")&&(q.includes("نخر")||q.includes("خرید نز")||q.includes("ربات")||q.includes("اتومات")||q.includes("خودکار"))){
     const buys=results.filter(a=>adv(a).act==="بخر"&&!(a.risk>=2));
     const amt=N($("pt-amt").value)||0,P=pt.pos.filter(x=>x.q===quote),val=P.reduce((t,x)=>{const a=byId(x.b,quote);return t+x.n*(a?a.price:x.cost)},0),eq=pt.cash[quote]+val;
     const reasons=[];
@@ -914,18 +907,24 @@ function aiReply(raw){
     if(val+amt>eq*au.mx/100)reasons.push(`• سقف درگیر شدن سرمایه (${au.mx}٪) پر است.`);
     if(!buys.length)reasons.push("• در لحظه فعلی هیچ ارزی تمام شرط‌های خرید کم‌ریسک را ندارد.");
     if(auReasons.length)reasons.push("• آخرین وضعیت ثبت‌شده: "+auReasons[0]);
-    return "🔍 بررسی علت نخریدن ربات خودکار:
-"+(reasons.length?reasons.join("
-"):"همه شرط‌ها باز است؛ اگر فرصت مناسب باشد در چرخه بعدی خرید انجام می‌شود.");
+    return "🔍 بررسی علت نخریدن ربات خودکار:\n"+(reasons.length?reasons.join("\n"):"همه شرط‌ها باز است؛ اگر فرصت مناسب باشد در چرخه بعدی خرید انجام می‌شود.");
+  }
+  const coin=aiFindCoin(q);
+  if(coin){
+    const v=adv(coin),held=pt.pos.find(x=>x.b===coin.base&&x.q===quote);
+    let txt=`📌 تحلیل زنده ${coin.base} (${fmt(coin.price)} ${lab}):\n`+
+      `• پیشنهاد الان: ${v.act} (امتیاز ${coin.score} از ۱۰۰)\n`+
+      `• RSI: ${coin.rsi.toFixed(1)} | نوسان ساعتی: ${(coin.vola*100).toFixed(2)}% | ریسک: ${["کم","متوسط","زیاد"][coin.risk]}\n`+
+      `• منطقه خرید: زیر ${fmt(v.buy)} | هدف فروش: ${fmt(v.sell)} | حد ضرر: ${fmt(v.stop)}\n`+
+      `• دلیل: ${coin.why.slice(0,3).join("، ")}.`;
+    if(held){const pn=(coin.price/held.cost-1)*100;txt+=`\n\n💼 تو این ارز رو داری (میانگین ${fmt(held.cost)} · سود/زیان: ${pn>=0?"+":""}${pn.toFixed(1)}%).`;}
+    if(v.act==="بخر")txt+=`\n\n✅ اگر می‌خواهی وارد شوی، با حد ضرر زیر ${fmt(v.stop)} وارد شو.`;
+    return txt;
   }
   if(q.includes("سبد")||q.includes("کیف")||q.includes("سود")||q.includes("زیان")||q.includes("موجودی")||q.includes("دارایی")){
     const P=pt.pos.filter(x=>x.q===quote),val=P.reduce((t,x)=>{const a=byId(x.b,quote);return t+x.n*(a?a.price:x.cost)},0),eq=pt.cash[quote]+val;
     const baseCap=Math.max(1,pt.init[quote]+(pt.netFlow&&pt.netFlow[quote]||0)),tot=eq-baseCap,totp=tot/baseCap*100;
-    let txt=`💼 وضعیت کیف پول تستی (${lab}):
-• نقد: ${fm(pt.cash[quote])}
-• دارایی‌ها: ${fm(val)}
-• ارزش کل: ${fm(eq)} (${tot>=0?"+":""}${totp.toFixed(1)}%)
-`;
+    let txt=`💼 وضعیت کیف پول تستی (${lab}):\n• نقد: ${fm(pt.cash[quote])}\n• دارایی‌ها: ${fm(val)}\n• ارزش کل: ${fm(eq)} (${tot>=0?"+":""}${totp.toFixed(1)}%)\n`;
     if(P.length)txt+="• ارزهای باز: "+P.map(x=>{const a=byId(x.b,quote),pn=a?((a.price/x.cost-1)*100).toFixed(1):"—";return `${x.b} (${pn}%)`}).join("، ");
     else txt+="• الان هیچ موقعیت بازی نداری.";
     return txt;
@@ -934,31 +933,17 @@ function aiReply(raw){
     const B=results.filter(a=>adv(a).act==="بخر").sort((a,b)=>b.score-a.score).slice(0,3);
     if(!B.length){
       const near=[...results].sort((a,b)=>b.score-a.score).slice(0,3);
-      return "⏳ الان هیچ ارزی امتیاز/منطقه خرید کامل ندارد.
-نزدیک‌ترین‌ها به خرید:
-"+near.map(a=>`• ${a.base}: امتیاز ${a.score} | RSI ${a.rsi.toFixed(0)} | قیمت ${fmt(a.price)}`).join("
-");
+      return "⏳ الان هیچ ارزی امتیاز/منطقه خرید کامل ندارد.\nنزدیک‌ترین‌ها به خرید:\n"+near.map(a=>`• ${a.base}: امتیاز ${a.score} | RSI ${a.rsi.toFixed(0)} | قیمت ${fmt(a.price)}`).join("\n");
     }
-    return "🎯 بهترین فرصت‌های خرید همین الان:
-"+B.map(a=>{const v=adv(a);return `• ${a.base} (${fmt(a.price)} ${lab}) — امتیاز ${a.score}
-  هدف: ${fmt(v.sell)} | حد ضرر: ${fmt(v.stop)} | ریسک: ${["کم","متوسط","زیاد"][a.risk]}`}).join("
-");
+    return "🎯 بهترین فرصت‌های خرید همین الان:\n"+B.map(a=>{const v=adv(a);return `• ${a.base} (${fmt(a.price)} ${lab}) — امتیاز ${a.score}\n  هدف: ${fmt(v.sell)} | حد ضرر: ${fmt(v.stop)} | ریسک: ${["کم","متوسط","زیاد"][a.risk]}`}).join("\n");
   }
   if(q.includes("بازار")||q.includes("وضعیت")||q.includes("ریسک")||q.includes("روند")){
     const avg=results.reduce((t,a)=>t+a.score,0)/results.length;
     const nb=results.filter(a=>cat(a)==="buy").length,nh=results.filter(a=>cat(a)==="hold").length,ns=results.filter(a=>cat(a)==="sell").length;
     const mood=avg>=15?"صعودی/امیدوار":avg<=-15?"نزولی/پرفروش":"رنج/بی‌تصمیم";
-    return `📊 وضعیت کلی بازار (${results.length} ارز):
-• حال‌وهوا: ${mood} (میانگین امتیاز ${avg.toFixed(1)})
-• سیگنال‌ها: ${nb} خرید | ${nh} صبر | ${ns} فروش
-• پیشنهاد کلان: ${avg<=-15?"ریسک بالاست؛ با حجم کم و حد ضرر کار کن.":"بهترین استراتژی الان انتخاب ارزهای کم‌ریسک با امتیاز بالای ۳۰ است."}`;
+    return `📊 وضعیت کلی بازار (${results.length} ارز):\n• حال‌وهوا: ${mood} (میانگین امتیاز ${avg.toFixed(1)})\n• سیگنال‌ها: ${nb} خرید | ${nh} صبر | ${ns} فروش\n• پیشنهاد کلان: ${avg<=-15?"ریسک بالاست؛ با حجم کم و حد ضرر کار کن.":"بهترین استراتژی الان انتخاب ارزهای کم‌ریسک با امتیاز بالای ۳۰ است."}`;
   }
-  return "می‌تونی ازم بپرسی:
-• «بهترین فرصت خرید الان چیه؟»
-• «وضعیت بازار چطوره؟»
-• «وضعیت سبد من»
-• «چرا ربات خرید نزده؟»
-• یا اسم هر ارز مثل «بیت کوین»، «اتریوم»، «سولانا» رو بنویسی.";
+  return "می‌تونی ازم بپرسی:\n• «بهترین فرصت خرید الان چیه؟»\n• «وضعیت بازار چطوره؟»\n• «وضعیت سبد من»\n• «چرا ربات خرید نزده؟»\n• یا اسم هر ارز مثل «بیت کوین»، «اتریوم»، «سولانا» رو بنویسی.";
 }
 function aiPush(who,txt){const box=$("ai-msgs");const d=document.createElement("div");d.className="ai-msg "+who;d.textContent=txt;box.appendChild(d);box.scrollTop=box.scrollHeight}
 function aiAsk(txt){const t=(txt!=null?txt:$("ai-in").value).trim();if(!t)return;if(txt==null)$("ai-in").value="";aiPush("u",t);aiPush("b",aiReply(t))}
