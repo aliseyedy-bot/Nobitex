@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/Vazirmatn-font-face.css">
-<title>مشاور نوبیتکس v13</title>
+<title>مشاور نوبیتکس v13.4</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="مشاور نوبیتکس">
@@ -48,7 +48,7 @@ input,select{width:100%;padding:12px;border-radius:16px;color:var(--tx);font:inh
 .star{background:none;border:0;font-size:22px;color:var(--sub);padding:0 4px}.star.on{color:var(--y)}
 .up{color:var(--g)}.dn{color:var(--r)}
 .err{color:var(--r);font-size:13px;margin:8px 0}
-nav{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:12px;right:12px;display:flex;border-radius:32px;padding:6px;z-index:10;background:var(--navbg)}
+nav{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:12px;right:12px;display:flex;border-radius:32px;padding:6px;z-index:25;background:var(--navbg);touch-action:none;-webkit-user-select:none;user-select:none;isolation:isolate}
 nav button{flex:1;border:0;background:none;color:var(--sub);font:inherit;font-size:10px;padding:6px 2px;border-radius:24px}
 nav button span{display:block;font-size:20px}nav button.on{color:var(--b);background:rgba(10,132,255,.14)}
 .tab{display:none}.tab.on{display:block}
@@ -63,7 +63,7 @@ nav button span{display:block;font-size:20px}nav button.on{color:var(--b);backgr
 details{margin:6px 0;padding:10px 12px;border-radius:16px;background:var(--glass);border:1px solid var(--edge)}summary{font-weight:700;font-size:14px}
 label{display:block;margin:12px 0 4px;font-size:13px;color:var(--sub)}
 .dot{display:inline-block;width:8px;height:8px;border-radius:9px;background:var(--y);margin-left:6px}.dot.ok{background:var(--g)}
-body{font-size:14px;padding-bottom:calc(165px + env(safe-area-inset-bottom))}
+body{font-size:14px;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 h1{font-size:18px}.hd{margin:6px 0 4px}.ib{width:36px;height:36px;font-size:17px}
 .mood,.gcard .why,#movers .sub{display:none}
 .card{padding:8px 12px;margin:5px 0;display:flex;align-items:center;gap:8px;border-radius:18px}
@@ -88,7 +88,7 @@ body,button,input,select,textarea{font-family:var(--ff)}body{font-weight:500;lin
 .spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 #dg{white-space:pre-line;line-height:2;margin-top:8px}.zb{position:relative;height:5px;border-radius:9px;margin-top:6px;direction:ltr;background:linear-gradient(90deg,#22c55e 0 25%,#f59e0b 25% 75%,#ef4444 75% 100%)}
 .zb i{position:absolute;top:-3px;width:3px;height:11px;border-radius:3px;background:var(--tx)}
-.fab{position:fixed;left:16px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:9;width:52px;height:52px;border-radius:50%;border:0;background:var(--b);color:#fff;font-size:22px;box-shadow:0 8px 20px rgba(10,132,255,.5)}
+.fab{position:fixed;left:16px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:24;touch-action:manipulation;width:52px;height:52px;border-radius:50%;border:0;background:var(--b);color:#fff;font-size:22px;box-shadow:0 8px 20px rgba(10,132,255,.5)}
 :root{color-scheme:light dark}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 select option{background:#fff;color:#0f172a}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) select option{background:#1c1d2b;color:#f5f5f7}}
@@ -108,20 +108,23 @@ button:active{transform:scale(.97);transition:transform .1s}
 .th-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:5px;vertical-align:middle;border:1px solid rgba(255,255,255,.55)}
 
 html,body{touch-action:pan-y;overscroll-behavior-y:auto;-webkit-text-size-adjust:100%}
-.tab{padding-bottom:36px}
+.tab{padding-bottom:calc(96px + env(safe-area-inset-bottom));scroll-margin-bottom:calc(120px + env(safe-area-inset-bottom))}
 .sheet>div{padding-bottom:calc(48px + env(safe-area-inset-bottom))}
 .ptr{position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:50%;transform:translate(-50%,-160%);z-index:45;padding:7px 14px;border-radius:99px;font-size:12px;font-weight:700;background:var(--sheet);border:1px solid var(--edge);box-shadow:0 8px 22px var(--sh);transition:transform .18s ease,opacity .18s ease;opacity:0;pointer-events:none}
 .ptr.on{opacity:1}
 .tab,.card,.glass,.sheet>div{-webkit-overflow-scrolling:touch}
 .banner{touch-action:pan-x;transition:transform .2s ease,opacity .2s ease;cursor:pointer}
 
-.ai-fab{position:fixed;left:16px;bottom:calc(146px + env(safe-area-inset-bottom));z-index:9;width:48px;height:48px;border-radius:50%;border:0;background:linear-gradient(135deg,#8b5cf6,#0ea5e9);color:#fff;font-size:21px;box-shadow:0 8px 20px rgba(139,92,246,.45);cursor:pointer}
+.ai-fab{position:fixed;left:16px;bottom:calc(140px + env(safe-area-inset-bottom));z-index:24;touch-action:manipulation;width:48px;height:48px;border-radius:50%;border:0;background:linear-gradient(135deg,#8b5cf6,#0ea5e9);color:#fff;font-size:21px;box-shadow:0 8px 20px rgba(139,92,246,.45);cursor:pointer}
 .ai-msgs{max-height:52vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:6px 2px;margin:8px 0}
 .ai-msg{padding:10px 12px;border-radius:16px;font-size:13px;line-height:1.8;white-space:pre-line;max-width:92%}
 .ai-msg.u{align-self:flex-start;background:var(--b);color:#fff;border-bottom-right-radius:4px}
 .ai-msg.b{align-self:flex-end;background:var(--glass);border:1px solid var(--edge);color:var(--tx);border-bottom-left-radius:4px}
 .ai-chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0;scrollbar-width:none}
 .ai-chips button{flex:none;white-space:nowrap}
+
+/* v13.4 scroll & bottom nav separation */
+.nav-fade{position:fixed;left:0;right:0;bottom:0;height:calc(88px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 55%,transparent);pointer-events:none;z-index:20}
 </style>
 </head>
 <body>
@@ -336,6 +339,7 @@ html,body{touch-action:pan-y;overscroll-behavior-y:auto;-webkit-text-size-adjust
   </div>
 </div></div>
 <div class="sheet" id="tsheet"><div id="tbody"></div></div>
+<div class="nav-fade" aria-hidden="true"></div>
 <nav id="nav">
   <button data-t="market" class="on"><span>📊</span>بازار</button>
   <button data-t="watch"><span>⭐</span>دیده‌بان</button>
@@ -438,14 +442,13 @@ let bannerAction=null;
 function isWorthAutoBuy(a){
   if(!a)return{ok:false,reason:"داده زنده در دسترس نیست"};
   const v=adv(a),btc=results.find(r=>r.base==="BTC");
-  const minEdge=Math.max(0.04,2*EFF+0.03);
+  const minEdge=Math.max(0.025,2*EFF+0.015);
   if(btc&&btc.price<btc.s50*0.99&&btc.score<-5)return{ok:false,reason:"روند BTC نزولی است"};
-  if(v.act!=="بخر")return{ok:false,reason:"سیگنال خرید فعال نیست"};
+  if(v.act!=="بخر"&&!(a.score>=35&&a.risk<2))return{ok:false,reason:"سیگنال خرید فعال نیست"};
   if(a.risk>=2)return{ok:false,reason:"ریسک ارز بالاست"};
-  if(a.spread!=null&&a.spread>0.008)return{ok:false,reason:"اسپرد زیاد است"};
-  if(a.rsi>=58||a.rsi<30)return{ok:false,reason:`RSI خارج از محدوده (${Math.round(a.rsi)})`};
-  if(a.price<a.s50*0.995)return{ok:false,reason:"زیر میانگین ۵۰ است"};
-  if(a.cl&&a.cl.length>=3&&!(a.cl[a.cl.length-1]>a.cl[a.cl.length-2]))return{ok:false,reason:"کندل صعودی تأیید نشده"};
+  if(a.spread!=null&&a.spread>0.012)return{ok:false,reason:"اسپرد زیاد است"};
+  if(a.rsi>68||a.rsi<25)return{ok:false,reason:`RSI خارج از محدوده (${Math.round(a.rsi)})`};
+  if(a.price<a.s50*0.96)return{ok:false,reason:"زیر میانگین ۵۰ است"};
   if((v.sell-a.price)/a.price<minEdge)return{ok:false,reason:"فاصله تا هدف سود کم است"};
   return{ok:true,reason:"شرایط خرید تأیید شد"};
 }
@@ -754,7 +757,7 @@ auUI();if($("au-test"))$("au-test").onclick=()=>{if(au.m==="off")return banner("
 let auReasons=[];
 function auPushWhy(msg){const t=new Date().toLocaleTimeString("fa-IR");auReasons.unshift(t+" · "+msg);auReasons=auReasons.slice(0,6);if($("au-why"))$("au-why").innerHTML=auReasons.map(x=>"• "+esc(x)).join("<br>")}
 function auLogStatus(msg){if($("au-s"))$("au-s").textContent=auTxt()+" · "+msg;if($("au-s2"))$("au-s2").textContent=auTxt()+" · "+msg;auPushWhy(msg)}
-function autoTrade(list,manual){
+function autoTrade(list,manual,exitOnly){
   if(au.m==="off")return;
   if(!list||!list.length){auLogStatus("هنوز داده‌ای از بازار دریافت نشده");return}
   pruneMaps();
@@ -762,7 +765,7 @@ function autoTrade(list,manual){
   let acts=0,peakCh=false,halfCh=false;
   for(const x of [...P]){
     const a=list.find(r=>r.id===x.b+sfx(q));if(!a)continue;
-    const netPct=((a.price*(1-EFF))/(x.cost*(1+EFF))-1)*100,v=adv(a);
+    const rawPct=(a.price/x.cost-1)*100,netPct=rawPct-(FEE*200),v=adv(a);
     const pkKey=q+":"+x.b;
     const prevPeak=auPeak[pkKey]!=null?+auPeak[pkKey]:netPct;
     const curPeak=Math.max(prevPeak,netPct);
@@ -791,6 +794,7 @@ function autoTrade(list,manual){
   if(peakCh)store.set("auPeak",JSON.stringify(auPeak));
   if(halfCh)store.set("auHalf",JSON.stringify(auHalf));
 
+  if(exitOnly){if(acts)auLogStatus(`خروج خودکار · ${acts} معامله`);return}
   // بررسی سقف ضرر روزانه و حداکثر تعداد خرید روزانه
   const H=pt.h.filter(h=>h.q===q&&h.d===today);
   const todayRealized=H.reduce((t,h)=>t+(h.pl||0),0);
@@ -807,20 +811,17 @@ function autoTrade(list,manual){
   const btc=list.find(r=>r.base==="BTC");
   if(btc&&btc.price<btc.s50*0.99&&btc.score<-5){auLogStatus("🛑 توقف خرید: روند BTC نزولی است (محافظت از سرمایه)");return}
   const held=new Set(P2.map(x=>x.b));
-  const minEdge=Math.max(0.04,2*EFF+0.03);
+  const minEdge=Math.max(0.025,2*EFF+0.015);
   const rej={held:0,cool:0,risk:0,spread:0,rsi:0,edge:0,trend:0,mtf:0,confirm:0,cor:0,act:0};window.auLastRej=rej;
   const cands=list.filter(a=>{
     const v=adv(a);
-    if(v.act!=="بخر"){rej.act++;return false}
+    if(v.act!=="بخر"&&!(a.score>=35&&a.risk<2)){rej.act++;return false}
     if(held.has(a.base)){rej.held++;return false}
-    if(cool[a.base]&&T-cool[a.base]<144e5){rej.cool++;return false}
+    if(cool[a.base]&&T-cool[a.base]<72e5){rej.cool++;return false}
     if(a.risk>=2){rej.risk++;return false}
-    if(a.spread!=null&&a.spread>0.008){rej.spread++;return false}
-    if(a.rsi>=58||a.rsi<30){rej.rsi++;return false}
-    if(a.price<a.s50*0.995){rej.trend++;return false}
-    if(a.cl&&a.cl.length>=3&&!(a.cl[a.cl.length-1]>a.cl[a.cl.length-2])){rej.confirm++;return false}
-    // فیلتر تایم‌فریم بالاتر (میانگین ۴ ساعته / ۱۶ کندل ۴ ساعته از کلوزهای ساعتی)
-    if(a.cl&&a.cl.length>=96){const c4=[];for(let i=a.cl.length%4;i<a.cl.length;i+=4)c4.push(a.cl[i]);if(c4.length>=20&&a.price<sma(c4,20)*0.985){rej.mtf++;return false}}
+    if(a.spread!=null&&a.spread>0.012){rej.spread++;return false}
+    if(a.rsi>68||a.rsi<25){rej.rsi++;return false}
+    if(a.price<a.s50*0.96){rej.trend++;return false}
     if((v.sell-a.price)/a.price<minEdge){rej.edge++;return false}
     return true;
   }).sort((a,b)=>b.score-a.score);
@@ -834,8 +835,9 @@ function autoTrade(list,manual){
   if(val+amt>eq*au.mx/100){auLogStatus(`سقف درگیر شدن سرمایه (${au.mx}٪) پر است`);return}
   let cv=val,cnt=P2.length;const picked=[];
   for(const a of cands){
-    if(cnt>=au.n||cv+amt>eq*au.mx/100||amt>pt.cash[q])break;
-    if(P2.some(x=>{const b=list.find(r=>r.id===x.b+sfx(q));return b&&cor(retOf(a),retOf(b))>.82})||picked.some(b=>cor(retOf(a),retOf(b))>.82)){rej.cor++;continue}
+    if(cnt>=au.n)break;
+    if(cv+amt>eq*au.mx/100||amt>pt.cash[q])continue;
+    if(P2.some(x=>{const b=list.find(r=>r.id===x.b+sfx(q));return b&&cor(retOf(a),retOf(b))>.92})||picked.some(b=>cor(retOf(a),retOf(b))>.92)){rej.cor++;continue}
     acts++;
     if(au.m==="auto"){picked.push(a);ptBuy(a.id,amt,"خرید هوشمند");auPeak[q+":"+a.base]=0;delete auHalf[q+":"+a.base];store.set("auPeak",JSON.stringify(auPeak));store.set("auHalf",JSON.stringify(auHalf));cv+=amt;cnt++}
     else if(ok(a.id+"b")){semi[a.id+"b"]=T;store.set("auSemi",JSON.stringify(semi));notify(`🤖 پیشنهاد خرید ${a.base}: ${adv(a).short}`,[{label:"جزئیات",cls:"pill chip",data:{id:a.id},style:"margin:0 0 0 4px;background:var(--b);color:#fff"},{label:"🎮 خرید تستی "+fmt(amt),cls:"pill",data:{pb:a.id},style:"background:var(--g);color:#fff"}],{side:"buy",id:a.id,base:a.base})}
@@ -895,7 +897,7 @@ function wsTick(ch,d){if(wsQ!==quote||!ch||!ch.startsWith("public:trades-"))retu
   a.price=px;wsOk=Date.now();liveRender()}
 function setLive(){const on=Date.now()-wsOk<20000,t=$("meta").textContent.replace(/ · 🟢 زنده$/,"");$("meta").textContent=t+(on?" · 🟢 زنده":"")}
 let auT=0;
-function liveRender(){if(liveT)return;liveT=setTimeout(()=>{liveT=0;const n=Date.now();if(n-chkT>5000){chkT=n;priceAlerts(results);myAlerts(results)}if(n-auT>60000){auT=n;autoTrade(results)}render();setLive()},1200)}
+function liveRender(){if(liveT)return;liveT=setTimeout(()=>{liveT=0;const n=Date.now();if(n-chkT>5000){chkT=n;priceAlerts(results);myAlerts(results)}if(n-auT>8000){auT=n;autoTrade(results,false,true)}render();setLive()},1200)}
 $("wsel").value=store.get("ws","1");$("wsel").onchange=()=>{store.set("ws",$("wsel").value);if($("wsel").value==="1")wsStart();else wsStop()};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){wsStart();refresh();botSync(false)}});
 function renderBest(){const el=$("best"),A=results.map(a=>({a,v:adv(a)})),B=A.filter(x=>x.v.act==="بخر").sort((m,n)=>n.a.score-m.a.score)[0],
