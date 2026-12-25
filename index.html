@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/Vazirmatn-font-face.css">
-<title>مشاور نوبیتکس v13.4</title>
+<title>مشاور نوبیتکس v13.5</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="مشاور نوبیتکس">
@@ -425,16 +425,17 @@ async function refresh(){
     post(out);results=out;
     $("err").textContent=out.length?(fails?`${fails} ارز داده کندل نداشتن (${ferr})`:""):`داده‌ای دریافت نشد${ferr?" — "+ferr:""}`;
     $("meta").textContent="به‌روزرسانی: "+new Date().toLocaleTimeString("fa-IR")+" · "+out.length+" ارز";$("dot").className="dot ok";
-    alerts(out);priceAlerts(out);myAlerts(out);autoTrade(out);render();wsStart();setLive();botSync()
+    alerts(out);priceAlerts(out);myAlerts(out);autoTrade(out);render();wsStart();setLive();botSync();syncBgConfig()
   }catch(e){$("err").textContent="خطا: "+e.message+" (پروفایل ← عیب‌یابی اتصال)";$("meta").textContent="قطع"}
   finally{loading=false;$("rf").classList.remove("spin");if(pend){pend=false;setTimeout(refresh,50)}}}
 
-function alerts(list){for(const a of list){
+function alerts(list){const owned=ownedBases();for(const a of list){
   if(store.get("wo","0")==="1"&&!mine().has(a.base))continue;
+  if(a.score<=-20&&!owned.has(a.base))continue;
   if(Math.abs(a.score)>=thr()){const l=label(a.score)[0];if(lastStrong[a.id]===l)continue;lastStrong[a.id]=l;
     const msg=`${a.score>0?"🟢":"🔴"} ${l}: ${a.base} — ${plain(a)}`;banner(msg);beep();
     log.unshift({t:new Date().toLocaleString("fa-IR"),m:msg});log=log.slice(0,30);store.set("log",JSON.stringify(log));
-    sysNotify(msg)
+    sysNotify(msg,{side:a.score>0?"buy":"sell",id:a.id,base:a.base,frac:1})
     if(navigator.vibrate)navigator.vibrate(200)}else delete lastStrong[a.id]}}
 let bt;
 function hideBanner(){const b=$("banner");clearTimeout(bt);b.style.display="none";b.style.transform="";b.style.opacity=""}
@@ -706,8 +707,9 @@ $("pt-rapp").onclick=()=>{if(!ask("همه داده‌های اپ (کیف پول 
 $("wo").value=store.get("wo","0");
 const mine=()=>new Set([...watch,...pf.filter(h=>h.q===quote).map(h=>h.b),...pt.pos.filter(h=>h.q===quote).map(h=>h.b)]);
 let lastCat={};
-function myAlerts(list){const m=mine();for(const a of list){if(!m.has(a.base))continue;const c=cat(a),pc=lastCat[a.id];lastCat[a.id]=c;
-  if(pc&&pc!==c&&c!=="hold"){const v=adv(a),held=pt.pos.some(x=>x.b===a.base&&x.q===quote);
+const ownedBases=()=>new Set([...pt.pos.filter(x=>x.q===quote&&x.n>0).map(x=>x.b),...pf.filter(x=>x.q===quote&&x.n>0).map(x=>x.b)]);
+function myAlerts(list){const m=mine(),owned=ownedBases();for(const a of list){if(!m.has(a.base))continue;const c=cat(a),pc=lastCat[a.id];lastCat[a.id]=c;
+  if(pc&&pc!==c&&c!=="hold"){if(c==="sell"&&!owned.has(a.base))continue;const v=adv(a),held=pt.pos.some(x=>x.b===a.base&&x.q===quote);
     const _ab=[{label:"جزئیات",cls:"pill chip",data:{id:a.id},style:"margin:0 0 0 4px;background:var(--b);color:#fff"}];if(c==="buy")_ab.push({label:"🎮 خرید تستی",cls:"pill",data:{pb:a.id},style:"background:var(--g);color:#fff"});else if(held)_ab.push({label:"🎮 فروش تستی",cls:"pill",data:{ps:a.base+"|1"},style:"background:var(--r);color:#fff"});notify(`${c==="buy"?"🟢":"🔴"} ${a.base}: ${v.act} — ${v.short}`,_ab,{side:c==="buy"?"buy":"sell",id:a.id,base:a.base,frac:1})}}}
 function walletMove(sign){const v=N($("pt-chg").value);if(!(v>0))return banner("مبلغ رو وارد کن");
   if(sign<0&&v>pt.cash[quote])return banner("موجودی نقد کافی نیست");
@@ -988,7 +990,20 @@ $("save").onclick=()=>{if(store.get("thr","50")!==$("thr").value)lastStrong={};s
   startTimer();banner("ذخیره شد");refresh()};
 $("notif").onclick=async()=>{if(!("Notification"in window)){banner("برای اعلان، اپ رو Add to Home Screen کن (iOS 16.4+)");return}
   banner((await Notification.requestPermission())==="granted"?"اعلان فعال شد":"اجازه داده نشد")};
-try{if("serviceWorker"in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});navigator.serviceWorker.addEventListener("message",ev=>{const d=ev&&ev.data;if(d&&d.type==="notify-click"&&d.data)handleNotifyTap(d.data)})}}catch(e){}
+function syncBgConfig(){
+  try{
+    if(!("serviceWorker"in navigator))return;
+    const c=botCfg();
+    const payload={type:"bg-config",api:api(),quote,au,amt:N($("pt-amt").value)||0,botUrl:c.u||"",botKey:c.k||"",owned:[...ownedBases()]};
+    const send=w=>{try{w&&w.postMessage(payload)}catch(e){}};
+    if(navigator.serviceWorker.controller)send(navigator.serviceWorker.controller);
+    navigator.serviceWorker.ready.then(reg=>{
+      send(reg.active);
+      if("periodicSync"in reg){reg.periodicSync.register("nbx-autotrade",{minInterval:15*60*1000}).catch(()=>{})}
+    }).catch(()=>{});
+  }catch(e){}
+}
+try{if("serviceWorker"in navigator){navigator.serviceWorker.register("sw.js").then(reg=>{syncBgConfig();if("periodicSync"in reg)reg.periodicSync.register("nbx-autotrade",{minInterval:15*60*1000}).catch(()=>{})}).catch(()=>{});navigator.serviceWorker.addEventListener("message",ev=>{const d=ev&&ev.data;if(d&&d.type==="notify-click"&&d.data)handleNotifyTap(d.data);if(d&&d.type==="bg-state-synced"&&d.state){botData=d.state;renderBot()}})}}catch(e){}
 
 // ---- backup, restore & CSV export ----
 function dlFile(name,content,type){try{const bl=new Blob([content],{type}),u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}catch(e){banner("خطا در دانلود فایل")}}
