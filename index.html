@@ -661,7 +661,7 @@ function tsUpd(){if(!ts)return;const lab=quote==="usdt"?"تتر":"تومان",a=
   else{const ex=pt.pos.find(x=>x.b===ts.base&&x.q===quote);if(!ex)return;const n=ex.n*ts.frac,rev=n*a.price*(1-FEE),pl=rev-lotCost(ts.base,quote,n,ex.cost);
     $("ts-pct").textContent=Math.round(ts.frac*100)+"٪";
     $("ts-info-s").innerHTML=`<div class="kv"><span>مقدار فروش</span><b>${fmt(n)}</b></div><div class="kv"><span>دریافتی بعد از کارمزد</span><b>${fm(rev)} ${lab}</b></div><div class="kv"><span>سود/زیان این فروش</span><b class="${cl(pl)}" dir="ltr">${sg(pl)} ${lab}</b></div>`;$("ts-go-s").disabled=false}}
-function renderPT(){const q=quote,P=pt.pos.filter(x=>x.q===q),L=pt.lots.filter(l=>l.q===q),T=dk(),lab=q==="usdt"?"تتر":"تومان";let val=0;
+function renderPT(){if(!$("pt-hold").dataset.openBound){$("pt-hold").dataset.openBound="1";$("pt-hold").addEventListener("click",e=>{if(e.target.closest("[data-ps]"))return;const card=e.target.closest("[data-open]");if(card&&card.dataset.open)sheet(card.dataset.open)})}const q=quote,P=pt.pos.filter(x=>x.q===q),L=pt.lots.filter(l=>l.q===q),T=dk(),lab=q==="usdt"?"تتر":"تومان";let val=0;
   P.forEach(x=>{const a=byId(x.b,q);x.px=a?a.price:x.cost;val+=x.n*x.px});
   const cash=pt.cash[q],eq=cash+val,baseCap=Math.max(1,pt.init[q]+(pt.netFlow&&pt.netFlow[q]||0)),tot=eq-baseCap,totp=tot/baseCap*100,amt=N($("pt-amt").value);
   const lpl=l=>{const a=byId(l.b,q),px=a?a.price:l.p;return l.n*px-l.amt*(l.n/l.n0)},H=pt.h.filter(h=>h.q===q);
@@ -671,7 +671,7 @@ function renderPT(){const q=quote,P=pt.pos.filter(x=>x.q===q),L=pt.lots.filter(l
   $("pt-bal").innerHTML=`نقد: <b>${fm(cash)}</b> · دارایی‌ها: <b>${fm(val)}</b> ${lab}<br>ارزش کل: <b>${fm(eq)}</b> <b class="${cl(tot)}" dir="ltr">${sp(totp)}</b>`;
   $("pt-alloc").innerHTML=eq>0?[{b:"نقد",v:cash},...P.map(x=>({b:x.b,v:x.n*x.px}))].filter(o=>o.v>0).map(o=>`<div class="row"><span style="width:44px">${o.b}</span><span style="flex:1"><div class="meter" style="margin:0"><i style="background:var(--b);left:0;width:${(o.v/eq*100).toFixed(1)}%"></i></div></span><b>${(o.v/eq*100).toFixed(0)}%</b></div>`).join(""):"";
   $("pt-hold").innerHTML=P.length?P.map(x=>{const cost=L.filter(l=>l.b===x.b).reduce((t,l)=>t+l.amt*(l.n/l.n0),0)||x.n*x.cost,v=x.n*x.px,pl=v-cost,a=byId(x.b,q),vv=a?adv(a):null;
-    return`<div class="glass" style="padding:10px 12px;margin:6px 0"><div class="top"><b style="font-size:17px">${x.b}</b><b class="${cl(pl)}" dir="ltr">${sg(pl)} (${sp(pl/cost*100)})</b></div>
+    const oid=a?a.id:(x.b+sfx(q));return`<div class="glass" data-open="${oid}" style="padding:10px 12px;margin:6px 0;cursor:pointer"><div class="top"><b style="font-size:17px">${x.b} <small class="sub">جزئیات و نمودار ›</small></b><b class="${cl(pl)}" dir="ltr">${sg(pl)} (${sp(pl/cost*100)})</b></div>
     <div class="kv" style="border:0;padding:4px 0"><span>مقدار</span><b>${fmt(x.n)}</b></div>
     <div class="kv" style="border:0;padding:4px 0"><span>میانگین خرید</span><b>${fmt(x.cost)} ${lab}</b></div>
     <div class="kv" style="border:0;padding:4px 0"><span>قیمت الان</span><b>${fmt(x.px)} ${lab}</b></div>
@@ -768,7 +768,7 @@ function autoTrade(list,manual,exitOnly){
   const q=quote,T=Date.now(),today=dk(),P=pt.pos.filter(x=>x.q===q),ok=k=>manual||!(semi[k]&&T-semi[k]<18e5);
   let acts=0,peakCh=false,halfCh=false;
   for(const x of [...P]){
-    const a=list.find(r=>r.id===x.b+sfx(q));if(!a)continue;
+    const a=list.find(r=>r.id===x.b+sfx(q))||byId(x.b,q);if(!a)continue;
     const rawPct=(a.price/x.cost-1)*100,netPct=rawPct-(FEE*200),v=adv(a);
     const pkKey=q+":"+x.b;
     const prevPeak=auPeak[pkKey]!=null?+auPeak[pkKey]:netPct;
@@ -786,9 +786,12 @@ function autoTrade(list,manual,exitOnly){
     if(!why)continue;
     acts++;
     if(au.m==="auto"){
-      ptSell(x.b,frac,why);
-      if(frac>=1){delete auPeak[pkKey];delete auHalf[pkKey];peakCh=true;halfCh=true;cool[x.b]=T;store.set("auCool",JSON.stringify(cool))}
-      else{auHalf[pkKey]=1;halfCh=true}
+      const sold=ptSell(x.b,frac,why);
+      if(sold){
+        if(frac>=1){delete auPeak[pkKey];delete auHalf[pkKey];peakCh=true;halfCh=true;cool[x.b]=T;store.set("auCool",JSON.stringify(cool))}
+        else{auHalf[pkKey]=1;halfCh=true}
+        auLogStatus(`فروش خودکار ${x.b}: ${why}`);
+      }
     }
     else if(ok(x.b+"s")){semi[x.b+"s"]=T;store.set("auSemi",JSON.stringify(semi));notify(`🤖 پیشنهاد فروش ${x.b}: ${why}`,[{label:frac<1?"🎮 فروش ۵۰٪ تستی":"🎮 فروش تستی",cls:"pill",data:{ps:x.b+"|"+frac},style:"background:var(--r);color:#fff"}],{side:"sell",base:x.b,frac})}
   }
