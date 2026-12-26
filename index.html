@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/Vazirmatn-font-face.css">
-<title>مشاور نوبیتکس v13.5</title>
+<title>مشاور نوبیتکس v13.6</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="مشاور نوبیتکس">
@@ -443,13 +443,15 @@ let bannerAction=null;
 function isWorthAutoBuy(a){
   if(!a)return{ok:false,reason:"داده زنده در دسترس نیست"};
   const v=adv(a),btc=results.find(r=>r.base==="BTC");
-  const minEdge=Math.max(0.025,2*EFF+0.015);
-  if(btc&&btc.price<btc.s50*0.99&&btc.score<-5)return{ok:false,reason:"روند BTC نزولی است"};
-  if(v.act!=="بخر"&&!(a.score>=35&&a.risk<2))return{ok:false,reason:"سیگنال خرید فعال نیست"};
+  const minEdge=Math.max(0.015,2*EFF+0.008);
+  const btcWeak=!!(btc&&btc.price<btc.s50*0.99&&btc.score<-5);
+  if(btcWeak&&!(a.base==="BTC"&&a.score>=50))return{ok:false,reason:"روند BTC نزولی است"};
+  const inBuyZone=a.price<=v.buy*1.02;
+  if(!(v.act==="بخر"||(a.score>=25&&a.risk<2&&inBuyZone)||(a.score>=40&&a.risk<2)))return{ok:false,reason:"سیگنال خرید فعال نیست"};
   if(a.risk>=2)return{ok:false,reason:"ریسک ارز بالاست"};
-  if(a.spread!=null&&a.spread>0.012)return{ok:false,reason:"اسپرد زیاد است"};
-  if(a.rsi>68||a.rsi<25)return{ok:false,reason:`RSI خارج از محدوده (${Math.round(a.rsi)})`};
-  if(a.price<a.s50*0.96)return{ok:false,reason:"زیر میانگین ۵۰ است"};
+  if(a.spread!=null&&a.spread>0.025)return{ok:false,reason:"اسپرد زیاد است"};
+  if(a.rsi>72||a.rsi<20)return{ok:false,reason:`RSI خارج از محدوده (${Math.round(a.rsi)})`};
+  if(a.price<a.s50*0.93)return{ok:false,reason:"زیر میانگین ۵۰ است"};
   if((v.sell-a.price)/a.price<minEdge)return{ok:false,reason:"فاصله تا هدف سود کم است"};
   return{ok:true,reason:"شرایط خرید تأیید شد"};
 }
@@ -774,12 +776,9 @@ function autoTrade(list,manual,exitOnly){
     if(curPeak!==auPeak[pkKey]){auPeak[pkKey]=curPeak;peakCh=true}
     const halfDone=!!auHalf[pkKey];
     let why=null,frac=1;
-    // فروش پله‌ای ۵۰٪ در ۶۰٪ هدف سود برای قفل کردن سود اولیه
     if(au.ptp&&!halfDone&&netPct>=au.tp*0.6&&au.tp>=4){why=`سیو سود ۵۰٪ در ${netPct.toFixed(1)}٪`;frac=0.5}
     else if(netPct>=au.tp)why=`حد سود خالص ${au.tp}٪`;
-    // حد ضرر متحرک (Trailing Stop) بعد از عبور از ۲.۵٪ سود
     else if(curPeak>=Math.max(4.0,au.trail+1.0)&&(curPeak-netPct)>=au.trail)why=`تریلینگ استاپ (اوج ${curPeak.toFixed(1)}٪ ← ${netPct.toFixed(1)}٪)`;
-    // اگر فروش پله‌ای انجام شده، حد ضرر به سر به سر منتقل می‌شود
     else if(halfDone&&netPct<=0.2)why="خروج سر به سر بعد از سیو سود";
     else if(netPct<=-au.sl)why=`حد ضرر خالص ${au.sl}٪`;
     else if(v.act==="خروج"&&netPct<-0.5)why="شکست حمایت (خروج)";
@@ -797,7 +796,6 @@ function autoTrade(list,manual,exitOnly){
   if(halfCh)store.set("auHalf",JSON.stringify(auHalf));
 
   if(exitOnly){if(acts)auLogStatus(`خروج خودکار · ${acts} معامله`);return}
-  // بررسی سقف ضرر روزانه و حداکثر تعداد خرید روزانه
   const H=pt.h.filter(h=>h.q===q&&h.d===today);
   const todayRealized=H.reduce((t,h)=>t+(h.pl||0),0);
   const todayBuys=H.filter(h=>/^خرید/.test(h.s)).length;
@@ -811,24 +809,27 @@ function autoTrade(list,manual,exitOnly){
   if(amt<minNotional){auLogStatus(`مبلغ خرید از حداقل معقول (${fm(minNotional)}) کمتر است`);return}
 
   const btc=list.find(r=>r.base==="BTC");
-  if(btc&&btc.price<btc.s50*0.99&&btc.score<-5){auLogStatus("🛑 توقف خرید: روند BTC نزولی است (محافظت از سرمایه)");return}
+  const btcWeak=!!(btc&&btc.price<btc.s50*0.99&&btc.score<-5);
   const held=new Set(P2.map(x=>x.b));
-  const minEdge=Math.max(0.025,2*EFF+0.015);
-  const rej={held:0,cool:0,risk:0,spread:0,rsi:0,edge:0,trend:0,mtf:0,confirm:0,cor:0,act:0};window.auLastRej=rej;
+  const minEdge=Math.max(0.015,2*EFF+0.008);
+  const rej={held:0,cool:0,risk:0,spread:0,rsi:0,edge:0,trend:0,btc:0,cor:0,act:0};window.auLastRej=rej;
   const cands=list.filter(a=>{
     const v=adv(a);
-    if(v.act!=="بخر"&&!(a.score>=35&&a.risk<2)){rej.act++;return false}
+    const inBuyZone=a.price<=v.buy*1.02;
+    const goodSignal=(v.act==="بخر")||(a.score>=25&&a.risk<2&&inBuyZone)||(a.score>=40&&a.risk<2);
+    if(!goodSignal){rej.act++;return false}
     if(held.has(a.base)){rej.held++;return false}
-    if(cool[a.base]&&T-cool[a.base]<72e5){rej.cool++;return false}
+    if(!manual&&cool[a.base]&&T-cool[a.base]<36e5){rej.cool++;return false}
+    if(btcWeak&&!(a.base==="BTC"&&a.score>=50)){rej.btc++;return false}
     if(a.risk>=2){rej.risk++;return false}
-    if(a.spread!=null&&a.spread>0.012){rej.spread++;return false}
-    if(a.rsi>68||a.rsi<25){rej.rsi++;return false}
-    if(a.price<a.s50*0.96){rej.trend++;return false}
+    if(a.spread!=null&&a.spread>0.025){rej.spread++;return false}
+    if(a.rsi>72||a.rsi<20){rej.rsi++;return false}
+    if(a.price<a.s50*0.93){rej.trend++;return false}
     if((v.sell-a.price)/a.price<minEdge){rej.edge++;return false}
     return true;
   }).sort((a,b)=>b.score-a.score);
   if(!cands.length){
-    const d=[rej.risk?`ریسک:${rej.risk}`:"",rej.spread?`اسپرد:${rej.spread}`:"",rej.rsi?`RSI:${rej.rsi}`:"",rej.trend?`روند:${rej.trend}`:"",rej.mtf?`4h:${rej.mtf}`:"",rej.confirm?`تأیید کندل:${rej.confirm}`:"",rej.edge?`سود کم:${rej.edge}`:"",rej.cool?`کول‌داون:${rej.cool}`:""].filter(Boolean).join("، ");
+    const d=[rej.btc?`BTC:${rej.btc}`:"",rej.risk?`ریسک:${rej.risk}`:"",rej.spread?`اسپرد:${rej.spread}`:"",rej.rsi?`RSI:${rej.rsi}`:"",rej.trend?`روند:${rej.trend}`:"",rej.edge?`سود کم:${rej.edge}`:"",rej.cool?`کول‌داون:${rej.cool}`:""].filter(Boolean).join("، ");
     auLogStatus(acts?`انجام شد (${acts} سیگنال)`:`فرصت سودده نبود${d?" ("+d+")":""}`);
     return;
   }
@@ -839,7 +840,8 @@ function autoTrade(list,manual,exitOnly){
   for(const a of cands){
     if(cnt>=au.n)break;
     if(cv+amt>eq*au.mx/100||amt>pt.cash[q])continue;
-    if(P2.some(x=>{const b=list.find(r=>r.id===x.b+sfx(q));return b&&cor(retOf(a),retOf(b))>.92})||picked.some(b=>cor(retOf(a),retOf(b))>.92)){rej.cor++;continue}
+    const isHighCor=P2.some(x=>{const b=list.find(r=>r.id===x.b+sfx(q));return b&&cor(retOf(a),retOf(b))>.95})||picked.some(b=>cor(retOf(a),retOf(b))>.95);
+    if(isHighCor&&a.score<55){rej.cor++;continue}
     acts++;
     if(au.m==="auto"){picked.push(a);ptBuy(a.id,amt,"خرید هوشمند");auPeak[q+":"+a.base]=0;delete auHalf[q+":"+a.base];store.set("auPeak",JSON.stringify(auPeak));store.set("auHalf",JSON.stringify(auHalf));cv+=amt;cnt++}
     else if(ok(a.id+"b")){semi[a.id+"b"]=T;store.set("auSemi",JSON.stringify(semi));notify(`🤖 پیشنهاد خرید ${a.base}: ${adv(a).short}`,[{label:"جزئیات",cls:"pill chip",data:{id:a.id},style:"margin:0 0 0 4px;background:var(--b);color:#fff"},{label:"🎮 خرید تستی "+fmt(amt),cls:"pill",data:{pb:a.id},style:"background:var(--g);color:#fff"}],{side:"buy",id:a.id,base:a.base})}
